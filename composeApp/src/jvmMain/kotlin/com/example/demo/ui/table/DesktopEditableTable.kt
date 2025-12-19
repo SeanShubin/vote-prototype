@@ -10,6 +10,8 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -68,12 +70,16 @@ actual fun EditableTable(
                         contentAlignment = Alignment.CenterStart
                     ) {
                         if (isSelected) {
+                            val focusRequester = remember { FocusRequester() }
+
                             TextField(
                                 value = cellValue,
                                 onValueChange = { newValue ->
                                     tableModel.setCell(rowIndex, columnIndex, newValue)
                                 },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(focusRequester),
                                 singleLine = true,
                                 colors = TextFieldDefaults.colors(
                                     focusedContainerColor = Color.White,
@@ -82,6 +88,10 @@ actual fun EditableTable(
                                     unfocusedIndicatorColor = Color.Transparent
                                 )
                             )
+
+                            LaunchedEffect(Unit) {
+                                focusRequester.requestFocus()
+                            }
                         } else {
                             Text(
                                 text = cellValue,
