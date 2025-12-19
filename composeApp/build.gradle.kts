@@ -12,8 +12,7 @@ plugins {
 kotlin {
     jvm()
 
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
+    js {
         browser()
         binaries.executable()
     }
@@ -36,6 +35,9 @@ kotlin {
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutinesSwing)
+        }
+        jsMain.dependencies {
+            implementation(compose.html.core)
         }
     }
 }
