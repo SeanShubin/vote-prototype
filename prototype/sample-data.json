@@ -1,0 +1,106 @@
+{
+  "candidates": [
+    {
+      "id": "a",
+      "name": "Alfa"
+    },
+    {
+      "id": "b",
+      "name": "Bravo"
+    },
+    {
+      "id": "c",
+      "name": "Charlie"
+    },
+    {
+      "id": "d",
+      "name": "Delta"
+    },
+    {
+      "id": "e",
+      "name": "Echo"
+    }
+  ],
+  "votes": [
+    {
+      "quantity": 5,
+      "preferenceOrder": [
+        "a",
+        "c",
+        "b",
+        "e",
+        "d"
+      ]
+    },
+    {
+      "quantity": 5,
+      "preferenceOrder": [
+        "a",
+        "d",
+        "e",
+        "c",
+        "b"
+      ]
+    },
+    {
+      "quantity": 8,
+      "preferenceOrder": [
+        "b",
+        "e",
+        "d",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "quantity": 3,
+      "preferenceOrder": [
+        "c",
+        "a",
+        "b",
+        "e",
+        "d"
+      ]
+    },
+    {
+      "quantity": 7,
+      "preferenceOrder": [
+        "c",
+        "a",
+        "e",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "quantity": 2,
+      "preferenceOrder": [
+        "c",
+        "b",
+        "a",
+        "d",
+        "e"
+      ]
+    },
+    {
+      "quantity": 7,
+      "preferenceOrder": [
+        "d",
+        "c",
+        "e",
+        "b",
+        "a"
+      ]
+    },
+    {
+      "quantity": 8,
+      "preferenceOrder": [
+        "e",
+        "b",
+        "a",
+        "d",
+        "c"
+      ]
+    }
+  ]
+}
