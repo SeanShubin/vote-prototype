@@ -14,8 +14,8 @@ kotlin {
 
     js {
         browser {
-            commonWebpackConfig {
-                outputFileName = "app.js"
+            webpackTask {
+                mainOutputFileName = "app.js"
             }
         }
         binaries.executable()
