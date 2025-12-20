@@ -24,6 +24,44 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             Text("Vote Tabulator")
         }
 
+        // Action Buttons
+        Div(attrs = {
+            style {
+                property("margin-bottom", "16px")
+                property("display", "flex")
+                property("gap", "8px")
+            }
+        }) {
+            Button(attrs = {
+                onClick { viewModel.clearAllData() }
+                style {
+                    property("padding", "8px 16px")
+                    property("background", "#dc2626")
+                    property("color", "white")
+                    property("border", "none")
+                    property("border-radius", "4px")
+                    property("cursor", "pointer")
+                    property("font-size", "14px")
+                }
+            }) {
+                Text("Clear All Data")
+            }
+            Button(attrs = {
+                onClick { viewModel.loadSampleData() }
+                style {
+                    property("padding", "8px 16px")
+                    property("background", "#2563eb")
+                    property("color", "white")
+                    property("border", "none")
+                    property("border-radius", "4px")
+                    property("cursor", "pointer")
+                    property("font-size", "14px")
+                }
+            }) {
+                Text("Load Sample Data")
+            }
+        }
+
         // Candidates Table
         H2 {
             Text("Candidates ($candidateCount)")

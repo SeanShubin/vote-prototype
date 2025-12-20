@@ -1,6 +1,7 @@
 package com.example.demo.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +30,19 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(bottom = 16.dp)
         )
+
+        // Action Buttons
+        Row(
+            modifier = Modifier.padding(bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(onClick = { viewModel.clearAllData() }) {
+                Text("Clear All Data")
+            }
+            Button(onClick = { viewModel.loadSampleData() }) {
+                Text("Load Sample Data")
+            }
+        }
 
         // Candidates Table
         Text(

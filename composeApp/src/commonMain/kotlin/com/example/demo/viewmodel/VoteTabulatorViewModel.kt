@@ -2,6 +2,8 @@ package com.example.demo.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.demo.model.Candidate
+import com.example.demo.model.Vote
 import com.example.demo.model.VoteTabulatorState
 import com.example.demo.persistence.TabulatorRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,5 +55,34 @@ class VoteTabulatorViewModel(
         val state = repository.loadState()
         candidatesViewModel.setCandidates(state.candidates)
         _votesViewModel.setVotes(state.votes)
+    }
+
+    fun clearAllData() {
+        candidatesViewModel.setCandidates(emptyList())
+        _votesViewModel.setVotes(emptyList())
+    }
+
+    fun loadSampleData() {
+        val sampleCandidates = listOf(
+            Candidate("a", "Alfa"),
+            Candidate("b", "Bravo"),
+            Candidate("c", "Charlie"),
+            Candidate("d", "Delta"),
+            Candidate("e", "Echo")
+        )
+
+        val sampleVotes = listOf(
+            Vote(5, listOf("a", "c", "b", "e", "d")),
+            Vote(5, listOf("a", "d", "e", "c", "b")),
+            Vote(8, listOf("b", "e", "d", "a", "c")),
+            Vote(3, listOf("c", "a", "b", "e", "d")),
+            Vote(7, listOf("c", "a", "e", "b", "d")),
+            Vote(2, listOf("c", "b", "a", "d", "e")),
+            Vote(7, listOf("d", "c", "e", "b", "a")),
+            Vote(8, listOf("e", "b", "a", "d", "c"))
+        )
+
+        candidatesViewModel.setCandidates(sampleCandidates)
+        _votesViewModel.setVotes(sampleVotes)
     }
 }
