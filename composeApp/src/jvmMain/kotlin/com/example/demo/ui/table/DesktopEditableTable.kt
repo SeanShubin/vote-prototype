@@ -3,6 +3,7 @@ package com.example.demo.ui.table
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -12,8 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -64,6 +68,11 @@ actual fun EditableTable(
                     Box(
                         modifier = Modifier
                             .weight(1f)
+                            .onFocusChanged { focusState ->
+                                if (focusState.hasFocus && !isSelected) {
+                                    selectedCell = Pair(rowIndex, columnIndex)
+                                }
+                            }
                             .clickable { selectedCell = Pair(rowIndex, columnIndex) }
                             .border(1.dp, Color(0xFFE5E7EB))
                             .padding(4.dp),
@@ -71,11 +80,20 @@ actual fun EditableTable(
                     ) {
                         if (isSelected) {
                             val focusRequester = remember { FocusRequester() }
+                            var textFieldValue by remember {
+                                mutableStateOf(
+                                    TextFieldValue(
+                                        text = cellValue,
+                                        selection = TextRange(0, cellValue.length)
+                                    )
+                                )
+                            }
 
                             TextField(
-                                value = cellValue,
+                                value = textFieldValue,
                                 onValueChange = { newValue ->
-                                    tableModel.setCell(rowIndex, columnIndex, newValue)
+                                    textFieldValue = newValue
+                                    tableModel.setCell(rowIndex, columnIndex, newValue.text)
                                 },
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -93,9 +111,13 @@ actual fun EditableTable(
                                 focusRequester.requestFocus()
                             }
                         } else {
+                            val textFocusRequester = remember { FocusRequester() }
                             Text(
                                 text = cellValue,
-                                modifier = Modifier.padding(8.dp),
+                                modifier = Modifier
+                                    .padding(8.dp)
+                                    .focusRequester(textFocusRequester)
+                                    .focusable(),
                                 fontSize = 14.sp
                             )
                         }

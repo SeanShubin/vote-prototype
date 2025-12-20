@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import kotlinx.browser.document
+import kotlinx.browser.window
 import org.jetbrains.compose.web.dom.*
 import org.jetbrains.compose.web.attributes.AttrsScope
 import org.w3c.dom.HTMLTableCellElement
@@ -48,16 +50,28 @@ actual fun EditableTable(
                                         element.textContent = cellValue
                                     }
 
-                                    val listener: (dynamic) -> Unit = { event ->
+                                    val inputListener: (dynamic) -> Unit = { event ->
                                         val target = event.target as? EventTarget
                                         val cellTarget = target.unsafeCast<HTMLTableCellElement?>()
                                         val newValue = cellTarget?.textContent ?: ""
                                         tableModel.setCell(rowIndex, columnIndex, newValue)
                                     }
-                                    element.addEventListener("input", listener)
+
+                                    val focusListener: (dynamic) -> Unit = { _ ->
+                                        // Select all text when cell gains focus
+                                        val selection = window.asDynamic().getSelection()
+                                        val range = document.asDynamic().createRange()
+                                        range.selectNodeContents(element)
+                                        selection.removeAllRanges()
+                                        selection.addRange(range)
+                                    }
+
+                                    element.addEventListener("input", inputListener)
+                                    element.addEventListener("focus", focusListener)
 
                                     onDispose {
-                                        element.removeEventListener("input", listener)
+                                        element.removeEventListener("input", inputListener)
+                                        element.removeEventListener("focus", focusListener)
                                     }
                                 }
                             }
