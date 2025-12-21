@@ -20,7 +20,7 @@ class VoteTabulatorViewModel(
     private val repository: TabulatorRepository
 ) : ViewModel() {
     val candidatesViewModel = CandidatesViewModel()
-    private var _votesViewModel = VotesViewModel(candidateCount = 5)
+    private var _votesViewModel = VotesViewModel(initialCandidateCount = 5)
     val votesViewModel: VotesViewModel get() = _votesViewModel
 
     private val _candidateCount = MutableStateFlow(5)

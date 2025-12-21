@@ -6,7 +6,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class VotesViewModel(private val candidateCount: Int) : ViewModel() {
+class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
+    private var candidateCount: Int = initialCandidateCount
     private val _votes = MutableStateFlow<List<Vote>>(emptyList())
     val votes: StateFlow<List<Vote>> = _votes.asStateFlow()
 
@@ -19,9 +20,16 @@ class VotesViewModel(private val candidateCount: Int) : ViewModel() {
         }
 
         val vote = current[rowIndex]
-        current[rowIndex] = when (columnIndex) {
+        val updatedVote = when (columnIndex) {
             0 -> vote.copy(quantity = value.toIntOrNull() ?: 0)
             else -> vote.withPreference(columnIndex - 1, value)
+        }
+
+        // Trim preference order to current candidate count
+        current[rowIndex] = if (updatedVote.preferenceOrder.size > candidateCount) {
+            updatedVote.copy(preferenceOrder = updatedVote.preferenceOrder.take(candidateCount))
+        } else {
+            updatedVote
         }
 
         // Remove if empty (unless it's the last row)
@@ -33,10 +41,18 @@ class VotesViewModel(private val candidateCount: Int) : ViewModel() {
     }
 
     fun setVotes(votes: List<Vote>) {
-        _votes.value = votes
+        _votes.value = votes.map { vote ->
+            // Trim to current candidate count when loading
+            if (vote.preferenceOrder.size > candidateCount) {
+                vote.copy(preferenceOrder = vote.preferenceOrder.take(candidateCount))
+            } else {
+                vote
+            }
+        }
     }
 
     fun updateCandidateCount(newCount: Int) {
+        candidateCount = newCount
         // Adjust all votes to have correct number of preference columns
         _votes.value = _votes.value.map { vote ->
             val adjusted = vote.preferenceOrder.toMutableList()
