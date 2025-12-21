@@ -3,6 +3,9 @@ package com.example.demo.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.example.demo.ui.analysis.PlacingsTable
+import com.example.demo.ui.analysis.PreferencesTable
+import com.example.demo.ui.analysis.StrongestPathsTable
 import com.example.demo.ui.table.EditableTable
 import com.example.demo.ui.table.rememberCandidatesTableModel
 import com.example.demo.ui.table.rememberVotesTableModel
@@ -13,6 +16,8 @@ import org.jetbrains.compose.web.dom.*
 fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
     val candidateCount by viewModel.candidateCount.collectAsState()
     val votes by viewModel.votesViewModel.votes.collectAsState()
+    val candidates by viewModel.candidatesViewModel.candidates.collectAsState()
+    val tabulationResults by viewModel.tabulationResults.collectAsState()
     val totalVotes = votes.sumOf { it.quantity }
 
     Div(attrs = {
@@ -84,5 +89,83 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                 candidateCount
             )
         )
+
+        // Error or Results Section
+        if (tabulationResults.errors.isNotEmpty()) {
+            // Display errors
+            Div(attrs = {
+                style {
+                    property("margin-top", "24px")
+                }
+            }) {
+                H2(attrs = {
+                    style {
+                        property("color", "#dc2626")
+                    }
+                }) {
+                    Text("Errors")
+                }
+                tabulationResults.errors.forEach { error ->
+                    Div(attrs = {
+                        style {
+                            property("color", "#dc2626")
+                            property("margin", "4px 0")
+                        }
+                    }) {
+                        Text(error)
+                    }
+                }
+            }
+        }
+
+        // Display results if no errors
+        val placeMap = tabulationResults.placeMap
+        val preferenceMap = tabulationResults.preferenceMap
+        val strongestPathMap = tabulationResults.strongestPathMap
+
+        if (tabulationResults.errors.isEmpty() &&
+            placeMap != null &&
+            preferenceMap != null &&
+            strongestPathMap != null) {
+            // Display results
+            Div(attrs = {
+                style {
+                    property("margin-top", "24px")
+                }
+            }) {
+                // Placings
+                H2 {
+                    Text("Placings")
+                }
+                PlacingsTable(
+                    placeMap = placeMap,
+                    candidates = candidates
+                )
+
+                // Preferences
+                H2(attrs = {
+                    style {
+                        property("margin-top", "24px")
+                    }
+                }) {
+                    Text("Preferences")
+                }
+                PreferencesTable(
+                    preferenceMap = preferenceMap
+                )
+
+                // Strongest Paths
+                H2(attrs = {
+                    style {
+                        property("margin-top", "24px")
+                    }
+                }) {
+                    Text("Strongest Paths")
+                }
+                StrongestPathsTable(
+                    strongestPathMap = strongestPathMap
+                )
+            }
+        }
     }
 }

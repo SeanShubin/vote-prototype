@@ -42,6 +42,8 @@ object VoteTabulationEngine {
         votes: List<Vote>
     ): List<String> {
         val errors = mutableListOf<String>()
+        val candidateIds = candidates.map { it.id }.toSet()
+
         candidates.forEachIndexed { index, candidate ->
             val position = index + 1
             if(candidate.id.isBlank()) {
@@ -56,9 +58,11 @@ object VoteTabulationEngine {
                 errors.add(message)
             }
             vote.preferenceOrder.forEachIndexed { orderIndex, id ->
-                val candidatePosition = orderIndex + 1
-                val message = "At vote position $votePosition, candidate id at $candidatePosition does not match a candidate"
-                errors.add(message)
+                if(!candidateIds.contains(id)) {
+                    val candidatePosition = orderIndex + 1
+                    val message = "At vote position $votePosition, candidate id at $candidatePosition does not match a candidate"
+                    errors.add(message)
+                }
             }
         }
         return errors

@@ -2,14 +2,18 @@ package com.example.demo.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.demo.domain.VoteTabulationEngine
+import com.example.demo.domain.VoteTabulationResults
 import com.example.demo.model.Candidate
 import com.example.demo.model.Vote
 import com.example.demo.model.VoteTabulatorState
 import com.example.demo.persistence.TabulatorRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class VoteTabulatorViewModel(
@@ -21,6 +25,19 @@ class VoteTabulatorViewModel(
 
     private val _candidateCount = MutableStateFlow(5)
     val candidateCount: StateFlow<Int> = _candidateCount.asStateFlow()
+
+    val tabulationResults: StateFlow<VoteTabulationResults> = combine(
+        candidatesViewModel.candidates,
+        _votesViewModel.votes
+    ) { candidates, votes ->
+        val nonEmptyCandidates = candidates.filter { !it.isEmpty }
+        val nonEmptyVotes = votes.filter { !it.isEmpty }
+        VoteTabulationEngine.tabulate(nonEmptyCandidates, nonEmptyVotes)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = VoteTabulationResults(null, null, null, emptyList())
+    )
 
     init {
         viewModelScope.launch {
