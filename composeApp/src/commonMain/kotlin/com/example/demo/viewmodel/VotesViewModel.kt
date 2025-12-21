@@ -20,9 +20,40 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
         }
 
         val vote = current[rowIndex]
-        val updatedVote = when (columnIndex) {
-            0 -> vote.copy(quantity = value.toIntOrNull() ?: 0)
-            else -> vote.withPreference(columnIndex - 1, value)
+
+        val updatedVote = if (columnIndex == 0) {
+            // Quantity column - simple update
+            vote.copy(quantity = value.toIntOrNull() ?: 0)
+        } else {
+            // Preference column - check for duplicates and handle slide behavior
+            val preferenceIndex = columnIndex - 1
+            val existingIndex = vote.preferenceOrder.indexOf(value)
+
+            if (existingIndex != -1 && existingIndex != preferenceIndex && value.isNotBlank()) {
+                // The value already exists elsewhere in this row, perform slide operation
+                val mutablePrefs = vote.preferenceOrder.toMutableList()
+
+                if (existingIndex < preferenceIndex) {
+                    // Moving value from left to right
+                    // Shift everything between existingIndex and preferenceIndex to the left
+                    for (i in existingIndex until preferenceIndex) {
+                        mutablePrefs[i] = mutablePrefs[i + 1]
+                    }
+                    mutablePrefs[preferenceIndex] = value
+                } else {
+                    // Moving value from right to left (existingIndex > preferenceIndex)
+                    // Shift everything between preferenceIndex and existingIndex to the right
+                    for (i in existingIndex downTo preferenceIndex + 1) {
+                        mutablePrefs[i] = mutablePrefs[i - 1]
+                    }
+                    mutablePrefs[preferenceIndex] = value
+                }
+
+                vote.copy(preferenceOrder = mutablePrefs)
+            } else {
+                // Normal update - no duplicate or same position
+                vote.withPreference(preferenceIndex, value)
+            }
         }
 
         // Trim preference order to current candidate count
