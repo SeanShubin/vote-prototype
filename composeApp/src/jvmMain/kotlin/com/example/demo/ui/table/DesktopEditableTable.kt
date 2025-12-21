@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -81,6 +82,7 @@ actual fun EditableTable(
                 repeat(tableModel.columnNames.size) { columnIndex ->
                     val isSelected = selectedCell == Pair(rowIndex, columnIndex)
                     val cellValue = tableModel.getCell(rowIndex, columnIndex)
+                    val isDropdown = tableModel.isDropdownColumn(columnIndex)
 
                     Box(
                         modifier = Modifier
@@ -95,7 +97,46 @@ actual fun EditableTable(
                             .padding(4.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        if (isSelected) {
+                        if (isDropdown) {
+                            // Render dropdown
+                            var expanded by remember { mutableStateOf(false) }
+                            val options = tableModel.getDropdownOptions(columnIndex)
+                            val selectedOption = options.find { it.value == cellValue }
+
+                            Box {
+                                OutlinedButton(
+                                    onClick = { expanded = true },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = Color.White
+                                    ),
+                                    contentPadding = PaddingValues(8.dp)
+                                ) {
+                                    Text(
+                                        text = selectedOption?.display ?: "",
+                                        fontSize = 14.sp,
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1
+                                    )
+                                }
+
+                                DropdownMenu(
+                                    expanded = expanded,
+                                    onDismissRequest = { expanded = false }
+                                ) {
+                                    options.forEach { option ->
+                                        DropdownMenuItem(
+                                            text = { Text(option.display) },
+                                            onClick = {
+                                                tableModel.setCell(rowIndex, columnIndex, option.value)
+                                                expanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        } else if (isSelected) {
+                            // Render text field for non-dropdown columns
                             val focusRequester = remember { FocusRequester() }
                             var textFieldValue by remember {
                                 mutableStateOf(
@@ -128,6 +169,7 @@ actual fun EditableTable(
                                 focusRequester.requestFocus()
                             }
                         } else {
+                            // Render static text
                             val textFocusRequester = remember { FocusRequester() }
                             Text(
                                 text = cellValue,

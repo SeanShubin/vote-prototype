@@ -1,5 +1,7 @@
 package com.example.demo.ui.table
 
+data class DropdownOption(val value: String, val display: String)
+
 interface TableModel<T> {
     val columnNames: List<String>
     val hasDeleteColumn: Boolean get() = true
@@ -10,4 +12,7 @@ interface TableModel<T> {
     fun setCell(rowIndex: Int, columnIndex: Int, value: String)
     fun deleteRow(rowIndex: Int)
     fun isBlankRow(rowIndex: Int): Boolean = rowIndex == getRows().size
+
+    fun isDropdownColumn(columnIndex: Int): Boolean = false
+    fun getDropdownOptions(columnIndex: Int): List<DropdownOption> = emptyList()
 }

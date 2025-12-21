@@ -86,7 +86,8 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         EditableTable(
             tableModel = rememberVotesTableModel(
                 viewModel.votesViewModel,
-                candidateCount
+                candidateCount,
+                candidates
             )
         )
 

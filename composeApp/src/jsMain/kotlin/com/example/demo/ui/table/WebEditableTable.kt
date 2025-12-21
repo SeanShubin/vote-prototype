@@ -42,45 +42,83 @@ actual fun EditableTable(
             repeat(tableModel.rowCount) { rowIndex ->
                 Tr {
                     repeat(tableModel.columnNames.size) { columnIndex ->
-                        // Use key to ensure proper identity for each cell
-                        key("cell-$rowIndex-$columnIndex") {
-                            val cellValue = tableModel.getCell(rowIndex, columnIndex)
-                            Td(attrs = {
-                                contentEditable(true)
-                                attr("data-row", rowIndex.toString())
-                                attr("data-col", columnIndex.toString())
-                            }) {
-                                // Setup element and event listener
-                                DisposableEffect(cellValue) {
-                                    val element = scopeElement as HTMLTableCellElement
+                        val isDropdown = tableModel.isDropdownColumn(columnIndex)
 
-                                    // Set initial content - only if different to avoid cursor jumping
-                                    if (element.textContent != cellValue) {
-                                        element.textContent = cellValue
+                        if (isDropdown) {
+                            // Render dropdown cell
+                            key("cell-$rowIndex-$columnIndex") {
+                                val cellValue = tableModel.getCell(rowIndex, columnIndex)
+                                val options = tableModel.getDropdownOptions(columnIndex)
+
+                                Td {
+                                    Select(attrs = {
+                                        onChange { event ->
+                                            val newValue = event.target.asDynamic().value as String
+                                            tableModel.setCell(rowIndex, columnIndex, newValue)
+                                        }
+                                        style {
+                                            property("width", "100%")
+                                            property("padding", "4px")
+                                            property("border", "1px solid #e5e7eb")
+                                            property("font-size", "14px")
+                                        }
+                                    }) {
+                                        options.forEach { option ->
+                                            Option(
+                                                value = option.value,
+                                                attrs = {
+                                                    if (option.value == cellValue) {
+                                                        attr("selected", "selected")
+                                                    }
+                                                }
+                                            ) {
+                                                Text(option.display)
+                                            }
+                                        }
                                     }
+                                }
+                            }
+                        } else {
+                            // Render editable text cell
+                            key("cell-$rowIndex-$columnIndex") {
+                                val cellValue = tableModel.getCell(rowIndex, columnIndex)
+                                Td(attrs = {
+                                    contentEditable(true)
+                                    attr("data-row", rowIndex.toString())
+                                    attr("data-col", columnIndex.toString())
+                                }) {
+                                    // Setup element and event listener
+                                    DisposableEffect(cellValue) {
+                                        val element = scopeElement as HTMLTableCellElement
 
-                                    val inputListener: (dynamic) -> Unit = { event ->
-                                        val target = event.target as? EventTarget
-                                        val cellTarget = target.unsafeCast<HTMLTableCellElement?>()
-                                        val newValue = cellTarget?.textContent ?: ""
-                                        tableModel.setCell(rowIndex, columnIndex, newValue)
-                                    }
+                                        // Set initial content - only if different to avoid cursor jumping
+                                        if (element.textContent != cellValue) {
+                                            element.textContent = cellValue
+                                        }
 
-                                    val focusListener: (dynamic) -> Unit = { _ ->
-                                        // Select all text when cell gains focus
-                                        val selection = window.asDynamic().getSelection()
-                                        val range = document.asDynamic().createRange()
-                                        range.selectNodeContents(element)
-                                        selection.removeAllRanges()
-                                        selection.addRange(range)
-                                    }
+                                        val inputListener: (dynamic) -> Unit = { event ->
+                                            val target = event.target as? EventTarget
+                                            val cellTarget = target.unsafeCast<HTMLTableCellElement?>()
+                                            val newValue = cellTarget?.textContent ?: ""
+                                            tableModel.setCell(rowIndex, columnIndex, newValue)
+                                        }
 
-                                    element.addEventListener("input", inputListener)
-                                    element.addEventListener("focus", focusListener)
+                                        val focusListener: (dynamic) -> Unit = { _ ->
+                                            // Select all text when cell gains focus
+                                            val selection = window.asDynamic().getSelection()
+                                            val range = document.asDynamic().createRange()
+                                            range.selectNodeContents(element)
+                                            selection.removeAllRanges()
+                                            selection.addRange(range)
+                                        }
 
-                                    onDispose {
-                                        element.removeEventListener("input", inputListener)
-                                        element.removeEventListener("focus", focusListener)
+                                        element.addEventListener("input", inputListener)
+                                        element.addEventListener("focus", focusListener)
+
+                                        onDispose {
+                                            element.removeEventListener("input", inputListener)
+                                            element.removeEventListener("focus", focusListener)
+                                        }
                                     }
                                 }
                             }
