@@ -36,4 +36,12 @@ class CandidatesViewModel : ViewModel() {
     fun setCandidates(candidates: List<Candidate>) {
         _candidates.value = candidates
     }
+
+    fun deleteCandidate(index: Int) {
+        val current = _candidates.value.toMutableList()
+        if (index in current.indices) {
+            current.removeAt(index)
+            _candidates.value = current
+        }
+    }
 }

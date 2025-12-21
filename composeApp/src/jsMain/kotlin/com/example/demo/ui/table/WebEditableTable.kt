@@ -25,6 +25,15 @@ actual fun EditableTable(
                 tableModel.columnNames.forEach { columnName ->
                     Th { Text(columnName) }
                 }
+                if (tableModel.hasDeleteColumn) {
+                    Th(attrs = {
+                        style {
+                            property("width", "60px")
+                        }
+                    }) {
+                        Text("")
+                    }
+                }
             }
         }
 
@@ -73,6 +82,39 @@ actual fun EditableTable(
                                         element.removeEventListener("input", inputListener)
                                         element.removeEventListener("focus", focusListener)
                                     }
+                                }
+                            }
+                        }
+                    }
+
+                    // Delete button column
+                    if (tableModel.hasDeleteColumn) {
+                        Td(attrs = {
+                            style {
+                                property("width", "60px")
+                                property("text-align", "center")
+                                property("padding", "4px")
+                            }
+                        }) {
+                            if (!tableModel.isBlankRow(rowIndex)) {
+                                Button(attrs = {
+                                    onClick {
+                                        tableModel.deleteRow(rowIndex)
+                                    }
+                                    style {
+                                        property("width", "40px")
+                                        property("height", "40px")
+                                        property("background", "#dc2626")
+                                        property("color", "white")
+                                        property("border", "none")
+                                        property("border-radius", "4px")
+                                        property("cursor", "pointer")
+                                        property("font-size", "20px")
+                                        property("line-height", "1")
+                                        property("padding", "0")
+                                    }
+                                }) {
+                                    Text("×")
                                 }
                             }
                         }

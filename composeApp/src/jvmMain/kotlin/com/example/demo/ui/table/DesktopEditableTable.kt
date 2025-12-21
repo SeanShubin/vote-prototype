@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -46,6 +48,21 @@ actual fun EditableTable(
                 ) {
                     Text(
                         text = columnName,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF374151),
+                        fontSize = 14.sp
+                    )
+                }
+            }
+            if (tableModel.hasDeleteColumn) {
+                Box(
+                    modifier = Modifier
+                        .width(60.dp)
+                        .border(1.dp, Color(0xFFE5E7EB))
+                        .padding(8.dp)
+                ) {
+                    Text(
+                        text = "",
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF374151),
                         fontSize = 14.sp
@@ -120,6 +137,33 @@ actual fun EditableTable(
                                     .focusable(),
                                 fontSize = 14.sp
                             )
+                        }
+                    }
+                }
+
+                // Delete button column
+                if (tableModel.hasDeleteColumn) {
+                    Box(
+                        modifier = Modifier
+                            .width(60.dp)
+                            .border(1.dp, Color(0xFFE5E7EB))
+                            .padding(4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!tableModel.isBlankRow(rowIndex)) {
+                            Button(
+                                onClick = {
+                                    tableModel.deleteRow(rowIndex)
+                                    selectedCell = null
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFFDC2626)
+                                ),
+                                modifier = Modifier.size(40.dp),
+                                contentPadding = PaddingValues(0.dp)
+                            ) {
+                                Text("×", fontSize = 20.sp, color = Color.White)
+                            }
                         }
                     }
                 }

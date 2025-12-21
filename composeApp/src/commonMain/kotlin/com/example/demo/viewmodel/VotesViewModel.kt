@@ -61,4 +61,12 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
             vote.copy(preferenceOrder = adjusted)
         }
     }
+
+    fun deleteVote(index: Int) {
+        val current = _votes.value.toMutableList()
+        if (index in current.indices) {
+            current.removeAt(index)
+            _votes.value = current
+        }
+    }
 }

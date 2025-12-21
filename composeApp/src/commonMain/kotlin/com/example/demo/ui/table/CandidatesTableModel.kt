@@ -27,6 +27,10 @@ class CandidatesTableModel(
     override fun setCell(rowIndex: Int, columnIndex: Int, value: String) {
         viewModel.updateCell(rowIndex, columnIndex, value)
     }
+
+    override fun deleteRow(rowIndex: Int) {
+        viewModel.deleteCandidate(rowIndex)
+    }
 }
 
 @Composable
