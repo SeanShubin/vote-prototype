@@ -15,4 +15,6 @@ interface TableModel<T> {
 
     fun isDropdownColumn(columnIndex: Int): Boolean = false
     fun getDropdownOptions(columnIndex: Int): List<DropdownOption> = emptyList()
+
+    fun isNumberSpinnerColumn(columnIndex: Int): Boolean = false
 }

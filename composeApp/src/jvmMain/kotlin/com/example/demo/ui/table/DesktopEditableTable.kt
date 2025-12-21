@@ -83,6 +83,7 @@ actual fun EditableTable(
                     val isSelected = selectedCell == Pair(rowIndex, columnIndex)
                     val cellValue = tableModel.getCell(rowIndex, columnIndex)
                     val isDropdown = tableModel.isDropdownColumn(columnIndex)
+                    val isNumberSpinner = tableModel.isNumberSpinnerColumn(columnIndex)
 
                     Box(
                         modifier = Modifier
@@ -97,7 +98,44 @@ actual fun EditableTable(
                             .padding(4.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        if (isDropdown) {
+                        if (isNumberSpinner) {
+                            // Render number spinner
+                            val currentValue = cellValue.toIntOrNull() ?: 0
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                OutlinedButton(
+                                    onClick = {
+                                        val newValue = maxOf(0, currentValue - 1)
+                                        tableModel.setCell(rowIndex, columnIndex, newValue.toString())
+                                    },
+                                    modifier = Modifier.size(32.dp),
+                                    contentPadding = PaddingValues(0.dp)
+                                ) {
+                                    Text("−", fontSize = 18.sp)
+                                }
+
+                                Text(
+                                    text = cellValue,
+                                    fontSize = 14.sp,
+                                    modifier = Modifier.weight(1f),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+
+                                OutlinedButton(
+                                    onClick = {
+                                        val newValue = currentValue + 1
+                                        tableModel.setCell(rowIndex, columnIndex, newValue.toString())
+                                    },
+                                    modifier = Modifier.size(32.dp),
+                                    contentPadding = PaddingValues(0.dp)
+                                ) {
+                                    Text("+", fontSize = 18.sp)
+                                }
+                            }
+                        } else if (isDropdown) {
                             // Render dropdown
                             var expanded by remember { mutableStateOf(false) }
                             val options = tableModel.getDropdownOptions(columnIndex)

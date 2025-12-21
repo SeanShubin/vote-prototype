@@ -59,6 +59,10 @@ class VotesTableModel(
 
         return options
     }
+
+    override fun isNumberSpinnerColumn(columnIndex: Int): Boolean {
+        return columnIndex == 0  // Quantity column uses number spinner
+    }
 }
 
 @Composable

@@ -43,8 +43,82 @@ actual fun EditableTable(
                 Tr {
                     repeat(tableModel.columnNames.size) { columnIndex ->
                         val isDropdown = tableModel.isDropdownColumn(columnIndex)
+                        val isNumberSpinner = tableModel.isNumberSpinnerColumn(columnIndex)
 
-                        if (isDropdown) {
+                        if (isNumberSpinner) {
+                            // Render number spinner cell
+                            key("cell-$rowIndex-$columnIndex") {
+                                val cellValue = tableModel.getCell(rowIndex, columnIndex)
+                                val currentValue = cellValue.toIntOrNull() ?: 0
+
+                                Td(attrs = {
+                                    style {
+                                        property("padding", "4px")
+                                    }
+                                }) {
+                                    Div(attrs = {
+                                        style {
+                                            property("display", "flex")
+                                            property("align-items", "center")
+                                            property("justify-content", "space-between")
+                                            property("gap", "4px")
+                                        }
+                                    }) {
+                                        Button(attrs = {
+                                            onClick {
+                                                val newValue = maxOf(0, currentValue - 1)
+                                                tableModel.setCell(rowIndex, columnIndex, newValue.toString())
+                                            }
+                                            style {
+                                                property("width", "32px")
+                                                property("height", "32px")
+                                                property("padding", "0")
+                                                property("border", "1px solid #e5e7eb")
+                                                property("background", "white")
+                                                property("cursor", "pointer")
+                                                property("font-size", "18px")
+                                                property("display", "flex")
+                                                property("align-items", "center")
+                                                property("justify-content", "center")
+                                            }
+                                        }) {
+                                            Text("−")
+                                        }
+
+                                        Span(attrs = {
+                                            style {
+                                                property("flex", "1")
+                                                property("text-align", "center")
+                                                property("font-size", "14px")
+                                            }
+                                        }) {
+                                            Text(cellValue)
+                                        }
+
+                                        Button(attrs = {
+                                            onClick {
+                                                val newValue = currentValue + 1
+                                                tableModel.setCell(rowIndex, columnIndex, newValue.toString())
+                                            }
+                                            style {
+                                                property("width", "32px")
+                                                property("height", "32px")
+                                                property("padding", "0")
+                                                property("border", "1px solid #e5e7eb")
+                                                property("background", "white")
+                                                property("cursor", "pointer")
+                                                property("font-size", "18px")
+                                                property("display", "flex")
+                                                property("align-items", "center")
+                                                property("justify-content", "center")
+                                            }
+                                        }) {
+                                            Text("+")
+                                        }
+                                    }
+                                }
+                            }
+                        } else if (isDropdown) {
                             // Render dropdown cell
                             key("cell-$rowIndex-$columnIndex") {
                                 val cellValue = tableModel.getCell(rowIndex, columnIndex)
