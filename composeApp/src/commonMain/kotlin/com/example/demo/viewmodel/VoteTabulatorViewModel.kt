@@ -48,9 +48,10 @@ class VoteTabulatorViewModel(
         viewModelScope.launch {
             candidatesViewModel.candidates.collect { candidates ->
                 val newCount = candidates.size
+                val validCandidateIds = candidates.map { it.id }.toSet()
                 if (newCount != _candidateCount.value && newCount > 0) {
                     _candidateCount.value = newCount
-                    _votesViewModel.updateCandidateCount(newCount)
+                    _votesViewModel.updateCandidateCount(newCount, validCandidateIds)
                 }
             }
         }
@@ -71,7 +72,8 @@ class VoteTabulatorViewModel(
     private suspend fun loadState() {
         val state = repository.loadState()
         candidatesViewModel.setCandidates(state.candidates)
-        _votesViewModel.setVotes(state.votes)
+        val validCandidateIds = state.candidates.map { it.id }.toSet()
+        _votesViewModel.setVotes(state.votes, validCandidateIds)
     }
 
     fun clearAllData() {
@@ -100,6 +102,7 @@ class VoteTabulatorViewModel(
         )
 
         candidatesViewModel.setCandidates(sampleCandidates)
-        _votesViewModel.setVotes(sampleVotes)
+        val validCandidateIds = sampleCandidates.map { it.id }.toSet()
+        _votesViewModel.setVotes(sampleVotes, validCandidateIds)
     }
 }

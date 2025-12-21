@@ -40,25 +40,42 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
         _votes.value = current
     }
 
-    fun setVotes(votes: List<Vote>) {
+    fun setVotes(votes: List<Vote>, validCandidateIds: Set<String> = emptySet()) {
         _votes.value = votes.map { vote ->
-            // Trim to current candidate count when loading
-            if (vote.preferenceOrder.size > candidateCount) {
-                vote.copy(preferenceOrder = vote.preferenceOrder.take(candidateCount))
+            // Filter out invalid candidate IDs if provided
+            val filtered = if (validCandidateIds.isNotEmpty()) {
+                vote.preferenceOrder.filter { id ->
+                    id.isBlank() || validCandidateIds.contains(id)
+                }
             } else {
-                vote
+                vote.preferenceOrder
             }
+
+            // Trim to current candidate count when loading
+            val adjusted = if (filtered.size > candidateCount) {
+                filtered.take(candidateCount)
+            } else {
+                filtered
+            }
+
+            vote.copy(preferenceOrder = adjusted)
         }
     }
 
-    fun updateCandidateCount(newCount: Int) {
+    fun updateCandidateCount(newCount: Int, validCandidateIds: Set<String>) {
         candidateCount = newCount
         // Adjust all votes to have correct number of preference columns
         _votes.value = _votes.value.map { vote ->
-            val adjusted = vote.preferenceOrder.toMutableList()
-            while (adjusted.size < newCount) adjusted.add("")
-            while (adjusted.size > newCount) adjusted.removeLast()
-            vote.copy(preferenceOrder = adjusted)
+            // First, filter out any invalid candidate IDs (deleted candidates)
+            val filtered = vote.preferenceOrder.filter { id ->
+                id.isBlank() || validCandidateIds.contains(id)
+            }.toMutableList()
+
+            // Then adjust size to match new count
+            while (filtered.size < newCount) filtered.add("")
+            while (filtered.size > newCount) filtered.removeLast()
+
+            vote.copy(preferenceOrder = filtered)
         }
     }
 
