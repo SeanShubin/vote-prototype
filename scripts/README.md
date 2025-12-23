@@ -24,7 +24,7 @@ Simple scripts to launch the vote tabulator application.
 ./scripts/standalone.sh
 ```
 - Builds a single standalone HTML file
-- Creates `build/standalone.html` with all JS and CSS inlined
+- Creates `composeApp/build/dist/standalone.html` with all JS and CSS inlined
 - Can be opened directly in any browser (no server required)
 - Persists data to browser LocalStorage
 
