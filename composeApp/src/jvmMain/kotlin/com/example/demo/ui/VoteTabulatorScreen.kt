@@ -69,13 +69,21 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(bottom = 8.dp)
         )
-        EditableTable(
-            tableModel = rememberVotesTableModel(
-                viewModel.votesViewModel,
-                candidateCount,
-                candidates
-            )
+        val votesTableModel = rememberVotesTableModel(
+            viewModel.votesViewModel,
+            candidateCount,
+            candidates
         )
+        EditableTable(
+            tableModel = votesTableModel,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        Button(
+            onClick = { votesTableModel.addVote() },
+            modifier = Modifier.padding(bottom = 24.dp)
+        ) {
+            Text("Add Vote")
+        }
 
         // Error or Results Section
         if (tabulationResults.errors.isNotEmpty()) {

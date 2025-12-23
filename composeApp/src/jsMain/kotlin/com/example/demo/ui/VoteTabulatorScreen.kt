@@ -83,13 +83,35 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         }) {
             Text("Votes ($totalVotes)")
         }
-        EditableTable(
-            tableModel = rememberVotesTableModel(
-                viewModel.votesViewModel,
-                candidateCount,
-                candidates
-            )
+        val votesTableModel = rememberVotesTableModel(
+            viewModel.votesViewModel,
+            candidateCount,
+            candidates
         )
+        EditableTable(
+            tableModel = votesTableModel
+        )
+        Div(attrs = {
+            style {
+                property("margin-top", "8px")
+                property("margin-bottom", "24px")
+            }
+        }) {
+            Button(attrs = {
+                onClick { votesTableModel.addVote() }
+                style {
+                    property("padding", "8px 16px")
+                    property("background", "#2563eb")
+                    property("color", "white")
+                    property("border", "none")
+                    property("border-radius", "4px")
+                    property("cursor", "pointer")
+                    property("font-size", "14px")
+                }
+            }) {
+                Text("Add Vote")
+            }
+        }
 
         // Error or Results Section
         if (tabulationResults.errors.isNotEmpty()) {

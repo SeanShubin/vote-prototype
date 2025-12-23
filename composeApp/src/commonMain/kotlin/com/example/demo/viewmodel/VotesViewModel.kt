@@ -117,4 +117,18 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
             _votes.value = current
         }
     }
+
+    fun addVote(candidateIds: List<String>) {
+        val current = _votes.value.toMutableList()
+        // Shuffle candidate IDs to randomize order
+        val randomizedOrder = candidateIds.shuffled()
+        // Pad with empty strings if needed to match candidate count
+        val paddedOrder = if (randomizedOrder.size < candidateCount) {
+            randomizedOrder + List(candidateCount - randomizedOrder.size) { "" }
+        } else {
+            randomizedOrder.take(candidateCount)
+        }
+        current.add(Vote(quantity = 1, preferenceOrder = paddedOrder))
+        _votes.value = current
+    }
 }

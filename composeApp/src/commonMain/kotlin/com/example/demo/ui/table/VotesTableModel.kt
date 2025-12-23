@@ -15,6 +15,8 @@ class VotesTableModel(
 ) : TableModel<Vote> {
     override val columnNames: List<String> =
         listOf("quantity") + List(candidateCount) { "id" }
+    override val hasDeleteColumn: Boolean = true
+    override val rowCount: Int get() = getRows().size  // No blank row for votes
 
     override fun getRows(): List<Vote> = rowsProvider()
 
@@ -52,6 +54,11 @@ class VotesTableModel(
         // Set it to the destination column
         // The existing duplicate slide logic in VotesViewModel.updateCell will handle the swap
         viewModel.updateCell(rowIndex, toCol, value)
+    }
+
+    fun addVote() {
+        val candidateIds = candidates.map { it.id }.filter { it.isNotBlank() }
+        viewModel.addVote(candidateIds)
     }
 }
 
