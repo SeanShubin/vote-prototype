@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.material3.Button
@@ -18,11 +19,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+data class DeskCellPosition(val row: Int, val col: Int)
 
 @Composable
 actual fun EditableTable(
@@ -30,7 +35,22 @@ actual fun EditableTable(
     modifier: Modifier
 ) {
     var selectedCell by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var draggedCell by remember { mutableStateOf<DeskCellPosition?>(null) }
+    var dragOffset by remember { mutableStateOf(0f) }
+    var cellWidth by remember { mutableStateOf(150f) }
     val rows = tableModel.getRows()
+
+    // Calculate which column we're dragging over based on offset (for visual feedback)
+    val dragOverCol = draggedCell?.let { dragged ->
+        val offsetCells = (dragOffset / cellWidth).toInt()
+        val targetCol = dragged.col + offsetCells
+        if (targetCol >= 0 && targetCol < tableModel.columnNames.size &&
+            tableModel.isDraggableColumn(targetCol)) {
+            targetCol
+        } else {
+            dragged.col
+        }
+    }
 
     Column(modifier = modifier) {
         // Header row
@@ -82,7 +102,6 @@ actual fun EditableTable(
                 repeat(tableModel.columnNames.size) { columnIndex ->
                     val isSelected = selectedCell == Pair(rowIndex, columnIndex)
                     val cellValue = tableModel.getCell(rowIndex, columnIndex)
-                    val isDropdown = tableModel.isDropdownColumn(columnIndex)
                     val isNumberSpinner = tableModel.isNumberSpinnerColumn(columnIndex)
 
                     Box(
@@ -135,43 +154,76 @@ actual fun EditableTable(
                                     Text("+", fontSize = 18.sp)
                                 }
                             }
-                        } else if (isDropdown) {
-                            // Render dropdown
-                            var expanded by remember { mutableStateOf(false) }
-                            val options = tableModel.getDropdownOptions(columnIndex)
-                            val selectedOption = options.find { it.value == cellValue }
+                        } else if (tableModel.isDraggableColumn(columnIndex)) {
+                            // Render draggable (non-editable) cell
+                            val position = DeskCellPosition(rowIndex, columnIndex)
+                            val isDragging = draggedCell == position
+                            val isDragOver = draggedCell != null &&
+                                             draggedCell!!.row == rowIndex &&
+                                             dragOverCol == columnIndex
 
-                            Box {
-                                OutlinedButton(
-                                    onClick = { expanded = true },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    colors = ButtonDefaults.outlinedButtonColors(
-                                        containerColor = Color.White
-                                    ),
-                                    contentPadding = PaddingValues(8.dp)
-                                ) {
-                                    Text(
-                                        text = selectedOption?.display ?: "",
-                                        fontSize = 14.sp,
-                                        modifier = Modifier.weight(1f),
-                                        maxLines = 1
-                                    )
-                                }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .onGloballyPositioned { coordinates ->
+                                        // Capture actual cell width
+                                        cellWidth = coordinates.size.width.toFloat()
+                                    }
+                                    .background(when {
+                                        isDragging -> Color(0xFFD3D3D3)
+                                        isDragOver -> Color(0xFFADD8E6)
+                                        else -> Color.White
+                                    })
+                                    .pointerInput(position) {
+                                        detectDragGestures(
+                                            onDragStart = {
+                                                draggedCell = position
+                                                dragOffset = 0f
+                                            },
+                                            onDragEnd = {
+                                                val from = draggedCell
 
-                                DropdownMenu(
-                                    expanded = expanded,
-                                    onDismissRequest = { expanded = false }
-                                ) {
-                                    options.forEach { option ->
-                                        DropdownMenuItem(
-                                            text = { Text(option.display) },
-                                            onClick = {
-                                                tableModel.setCell(rowIndex, columnIndex, option.value)
-                                                expanded = false
+                                                // Calculate target column from accumulated drag offset
+                                                val targetCol = if (from != null) {
+                                                    val offsetCells = (dragOffset / cellWidth).toInt()
+                                                    val calculatedCol = from.col + offsetCells
+
+                                                    if (calculatedCol >= 0 &&
+                                                        calculatedCol < tableModel.columnNames.size &&
+                                                        tableModel.isDraggableColumn(calculatedCol)) {
+                                                        calculatedCol
+                                                    } else {
+                                                        null
+                                                    }
+                                                } else {
+                                                    null
+                                                }
+
+                                                if (from != null && targetCol != null && from.col != targetCol) {
+                                                    tableModel.swapCells(from.row, from.col, targetCol)
+                                                }
+
+                                                draggedCell = null
+                                                dragOffset = 0f
+                                            },
+                                            onDragCancel = {
+                                                draggedCell = null
+                                                dragOffset = 0f
+                                            },
+                                            onDrag = { _, dragAmount ->
+                                                dragOffset += dragAmount.x
                                             }
                                         )
                                     }
-                                }
+                                    .border(1.dp, Color(0xFFE5E7EB))
+                                    .padding(8.dp),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                Text(
+                                    text = cellValue,
+                                    fontSize = 14.sp,
+                                    color = if (isDragging) Color.Gray else Color.Black
+                                )
                             }
                         } else if (isSelected) {
                             // Render text field for non-dropdown columns

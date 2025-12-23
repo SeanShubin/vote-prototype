@@ -31,6 +31,10 @@ class CandidatesTableModel(
     override fun deleteRow(rowIndex: Int) {
         viewModel.deleteCandidate(rowIndex)
     }
+
+    override fun swapCells(rowIndex: Int, fromCol: Int, toCol: Int) {
+        // No-op for candidates table
+    }
 }
 
 @Composable

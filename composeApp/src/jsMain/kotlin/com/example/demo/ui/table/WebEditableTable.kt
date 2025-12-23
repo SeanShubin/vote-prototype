@@ -1,21 +1,22 @@
 package com.example.demo.ui.table
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.key
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.jetbrains.compose.web.dom.*
-import org.jetbrains.compose.web.attributes.AttrsScope
 import org.w3c.dom.HTMLTableCellElement
 import org.w3c.dom.events.EventTarget
+
+data class CellPosition(val row: Int, val col: Int)
 
 @Composable
 actual fun EditableTable(
     tableModel: TableModel<*>,
     modifier: Modifier
 ) {
+    var draggedCell by remember { mutableStateOf<CellPosition?>(null) }
+    var dragOverCell by remember { mutableStateOf<CellPosition?>(null) }
     Table(attrs = {
         classes("editable-table")
     }) {
@@ -42,7 +43,6 @@ actual fun EditableTable(
             repeat(tableModel.rowCount) { rowIndex ->
                 Tr {
                     repeat(tableModel.columnNames.size) { columnIndex ->
-                        val isDropdown = tableModel.isDropdownColumn(columnIndex)
                         val isNumberSpinner = tableModel.isNumberSpinnerColumn(columnIndex)
 
                         if (isNumberSpinner) {
@@ -118,38 +118,79 @@ actual fun EditableTable(
                                     }
                                 }
                             }
-                        } else if (isDropdown) {
-                            // Render dropdown cell
+                        } else if (tableModel.isDraggableColumn(columnIndex)) {
+                            // Render draggable (non-editable) cell
                             key("cell-$rowIndex-$columnIndex") {
                                 val cellValue = tableModel.getCell(rowIndex, columnIndex)
-                                val options = tableModel.getDropdownOptions(columnIndex)
+                                val position = CellPosition(rowIndex, columnIndex)
+                                val isDragging = draggedCell == position
+                                val isDragOver = dragOverCell == position
 
-                                Td {
-                                    Select(attrs = {
-                                        onChange { event ->
-                                            val newValue = event.target.asDynamic().value as String
-                                            tableModel.setCell(rowIndex, columnIndex, newValue)
-                                        }
-                                        style {
-                                            property("width", "100%")
-                                            property("padding", "4px")
-                                            property("border", "1px solid #e5e7eb")
-                                            property("font-size", "14px")
-                                        }
-                                    }) {
-                                        options.forEach { option ->
-                                            Option(
-                                                value = option.value,
-                                                attrs = {
-                                                    if (option.value == cellValue) {
-                                                        attr("selected", "selected")
-                                                    }
-                                                }
-                                            ) {
-                                                Text(option.display)
-                                            }
+                                Td(attrs = {
+                                    attr("draggable", "true")
+                                    attr("data-row", rowIndex.toString())
+                                    attr("data-col", columnIndex.toString())
+
+                                    style {
+                                        property("cursor", "move")
+                                        property("user-select", "none")
+                                        property("background-color", when {
+                                            isDragging -> "#d3d3d3"
+                                            isDragOver -> "#add8e6"
+                                            else -> "white"
+                                        })
+                                    }
+
+                                    // Drag start
+                                    onDragStart { event ->
+                                        draggedCell = position
+                                        event.dataTransfer?.effectAllowed = "move"
+                                        event.dataTransfer?.setData("text/plain", "$rowIndex,$columnIndex")
+                                    }
+
+                                    // Drag end
+                                    onDragEnd {
+                                        draggedCell = null
+                                        dragOverCell = null
+                                    }
+
+                                    // Drag over - must prevent default to allow drop
+                                    onDragOver { event ->
+                                        event.preventDefault()
+                                        if (tableModel.isDraggableColumn(columnIndex)) {
+                                            dragOverCell = position
                                         }
                                     }
+
+                                    // Drag leave
+                                    onDragLeave {
+                                        dragOverCell = null
+                                    }
+
+                                    // Drop
+                                    onDrop { event ->
+                                        event.preventDefault()
+
+                                        val fromData = event.dataTransfer?.getData("text/plain")
+                                        val parts = fromData?.split(",")
+                                        if (parts != null && parts.size == 2) {
+                                            val fromRow = parts[0].toIntOrNull()
+                                            val fromCol = parts[1].toIntOrNull()
+
+                                            if (fromRow != null && fromCol != null &&
+                                                fromRow == rowIndex &&
+                                                tableModel.isDraggableColumn(fromCol) &&
+                                                tableModel.isDraggableColumn(columnIndex)) {
+                                                // Swap cells within same row
+                                                tableModel.swapCells(rowIndex, fromCol, columnIndex)
+                                            }
+                                        }
+
+                                        draggedCell = null
+                                        dragOverCell = null
+                                    }
+                                }) {
+                                    Text(cellValue)
                                 }
                             }
                         } else {

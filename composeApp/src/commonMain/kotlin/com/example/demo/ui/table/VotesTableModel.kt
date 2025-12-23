@@ -35,33 +35,23 @@ class VotesTableModel(
         viewModel.deleteVote(rowIndex)
     }
 
-    override fun isDropdownColumn(columnIndex: Int): Boolean {
-        return columnIndex > 0  // All columns except quantity are dropdowns
-    }
-
-    override fun getDropdownOptions(columnIndex: Int): List<DropdownOption> {
-        if (columnIndex == 0) return emptyList()
-
-        // Include empty option at the beginning
-        val options = mutableListOf(DropdownOption("", ""))
-
-        // Add all candidates
-        candidates.forEach { candidate ->
-            if (candidate.id.isNotBlank()) {
-                val display = if (candidate.name.isNotBlank()) {
-                    "${candidate.id} - ${candidate.name}"
-                } else {
-                    candidate.id
-                }
-                options.add(DropdownOption(candidate.id, display))
-            }
-        }
-
-        return options
-    }
-
     override fun isNumberSpinnerColumn(columnIndex: Int): Boolean {
         return columnIndex == 0  // Quantity column uses number spinner
+    }
+
+    override fun isDraggableColumn(columnIndex: Int): Boolean {
+        return columnIndex > 0  // All preference columns are draggable
+    }
+
+    override fun swapCells(rowIndex: Int, fromCol: Int, toCol: Int) {
+        if (fromCol == toCol) return
+
+        // Get the value from the source column
+        val value = getCell(rowIndex, fromCol)
+
+        // Set it to the destination column
+        // The existing duplicate slide logic in VotesViewModel.updateCell will handle the swap
+        viewModel.updateCell(rowIndex, toCol, value)
     }
 }
 

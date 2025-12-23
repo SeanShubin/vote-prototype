@@ -13,8 +13,9 @@ interface TableModel<T> {
     fun deleteRow(rowIndex: Int)
     fun isBlankRow(rowIndex: Int): Boolean = rowIndex == getRows().size
 
-    fun isDropdownColumn(columnIndex: Int): Boolean = false
-    fun getDropdownOptions(columnIndex: Int): List<DropdownOption> = emptyList()
-
     fun isNumberSpinnerColumn(columnIndex: Int): Boolean = false
+
+    // Drag and drop support
+    fun isDraggableColumn(columnIndex: Int): Boolean = false
+    fun swapCells(rowIndex: Int, fromCol: Int, toCol: Int)
 }
