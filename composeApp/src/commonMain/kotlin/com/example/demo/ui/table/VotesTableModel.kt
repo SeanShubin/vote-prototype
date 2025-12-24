@@ -25,12 +25,25 @@ class VotesTableModel(
         val vote = getRows()[rowIndex]
         return when (columnIndex) {
             0 -> vote.quantity.toString()
-            else -> vote.getPreference(columnIndex - 1)
+            else -> {
+                val candidateIndex = vote.getPreferenceIndex(columnIndex - 1)
+                if (candidateIndex >= 0 && candidateIndex < candidates.size) {
+                    candidates[candidateIndex].id
+                } else {
+                    ""
+                }
+            }
         }
     }
 
     override fun setCell(rowIndex: Int, columnIndex: Int, value: String) {
-        viewModel.updateCell(rowIndex, columnIndex, value)
+        // Convert candidate ID to index
+        val candidateIndex = if (columnIndex == 0) {
+            -1  // Quantity column
+        } else {
+            candidates.indexOfFirst { it.id == value }
+        }
+        viewModel.updateCell(rowIndex, columnIndex, candidateIndex, value)
     }
 
     override fun deleteRow(rowIndex: Int) {
@@ -48,17 +61,24 @@ class VotesTableModel(
     override fun swapCells(rowIndex: Int, fromCol: Int, toCol: Int) {
         if (fromCol == toCol) return
 
-        // Get the value from the source column
-        val value = getCell(rowIndex, fromCol)
+        // Get the candidate index from the source column
+        val vote = getRows()[rowIndex]
+        val candidateIndex = vote.getPreferenceIndex(fromCol - 1)
 
         // Set it to the destination column
         // The existing duplicate slide logic in VotesViewModel.updateCell will handle the swap
-        viewModel.updateCell(rowIndex, toCol, value)
+        val candidateId = if (candidateIndex >= 0 && candidateIndex < candidates.size) {
+            candidates[candidateIndex].id
+        } else {
+            ""
+        }
+        viewModel.updateCell(rowIndex, toCol, candidateIndex, candidateId)
     }
 
     fun addVote() {
-        val candidateIds = candidates.map { it.id }.filter { it.isNotBlank() }
-        viewModel.addVote(candidateIds)
+        // Create list of candidate indices (0 until candidateCount)
+        val candidateIndices = (0 until candidateCount).toList()
+        viewModel.addVote(candidateIndices)
     }
 }
 

@@ -16,8 +16,16 @@ object VoteTabulationEngine {
         val result = if(errors.isEmpty()){
             val analyzer: Analyzer = AnalyzerImpl()
             val domainCandidateIds = candidates.map { candidate -> candidate.id }
+            // Convert votes from indices to IDs
             val domainVotes = votes.map { vote ->
-                DomainVote(vote.quantity, vote.preferenceOrder)
+                val idsOrder = vote.preferenceOrder.map { index ->
+                    if (index >= 0 && index < candidates.size) {
+                        candidates[index].id
+                    } else {
+                        ""
+                    }
+                }
+                DomainVote(vote.quantity, idsOrder)
             }
             val analysis = analyzer.analyze(domainCandidateIds, domainVotes)
             VoteTabulationResults(
@@ -42,7 +50,7 @@ object VoteTabulationEngine {
         votes: List<Vote>
     ): List<String> {
         val errors = mutableListOf<String>()
-        val candidateIds = candidates.map { it.id }.toSet()
+        val maxValidIndex = candidates.size - 1
 
         candidates.forEachIndexed { index, candidate ->
             val position = index + 1
@@ -57,10 +65,11 @@ object VoteTabulationEngine {
                 val message = "Vote at position $votePosition must be greater than 0 (was ${vote.quantity})"
                 errors.add(message)
             }
-            vote.preferenceOrder.forEachIndexed { orderIndex, id ->
-                if(!candidateIds.contains(id)) {
+            vote.preferenceOrder.forEachIndexed { orderIndex, candidateIndex ->
+                // Check if index is valid (either -1 for empty, or within bounds)
+                if(candidateIndex != -1 && (candidateIndex < 0 || candidateIndex > maxValidIndex)) {
                     val candidatePosition = orderIndex + 1
-                    val message = "At vote position $votePosition, candidate id at $candidatePosition does not match a candidate"
+                    val message = "At vote position $votePosition, candidate index at $candidatePosition ($candidateIndex) is out of bounds (max: $maxValidIndex)"
                     errors.add(message)
                 }
             }

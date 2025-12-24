@@ -11,48 +11,48 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
     private val _votes = MutableStateFlow<List<Vote>>(emptyList())
     val votes: StateFlow<List<Vote>> = _votes.asStateFlow()
 
-    fun updateCell(rowIndex: Int, columnIndex: Int, value: String) {
+    fun updateCell(rowIndex: Int, columnIndex: Int, candidateIndex: Int, displayValue: String) {
         val current = _votes.value.toMutableList()
 
         // If editing blank row, add new vote
         if (rowIndex == current.size) {
-            current.add(Vote(preferenceOrder = List(candidateCount) { "" }))
+            current.add(Vote(preferenceOrder = List(candidateCount) { -1 }))
         }
 
         val vote = current[rowIndex]
 
         val updatedVote = if (columnIndex == 0) {
             // Quantity column - simple update
-            vote.copy(quantity = value.toIntOrNull() ?: 0)
+            vote.copy(quantity = displayValue.toIntOrNull() ?: 0)
         } else {
             // Preference column - check for duplicates and handle slide behavior
             val preferenceIndex = columnIndex - 1
-            val existingIndex = vote.preferenceOrder.indexOf(value)
+            val existingIndex = vote.preferenceOrder.indexOf(candidateIndex)
 
-            if (existingIndex != -1 && existingIndex != preferenceIndex && value.isNotBlank()) {
-                // The value already exists elsewhere in this row, perform slide operation
+            if (existingIndex != -1 && existingIndex != preferenceIndex && candidateIndex >= 0) {
+                // The candidate index already exists elsewhere in this row, perform slide operation
                 val mutablePrefs = vote.preferenceOrder.toMutableList()
 
                 if (existingIndex < preferenceIndex) {
-                    // Moving value from left to right
+                    // Moving candidate from left to right
                     // Shift everything between existingIndex and preferenceIndex to the left
                     for (i in existingIndex until preferenceIndex) {
                         mutablePrefs[i] = mutablePrefs[i + 1]
                     }
-                    mutablePrefs[preferenceIndex] = value
+                    mutablePrefs[preferenceIndex] = candidateIndex
                 } else {
-                    // Moving value from right to left (existingIndex > preferenceIndex)
+                    // Moving candidate from right to left (existingIndex > preferenceIndex)
                     // Shift everything between preferenceIndex and existingIndex to the right
                     for (i in existingIndex downTo preferenceIndex + 1) {
                         mutablePrefs[i] = mutablePrefs[i - 1]
                     }
-                    mutablePrefs[preferenceIndex] = value
+                    mutablePrefs[preferenceIndex] = candidateIndex
                 }
 
                 vote.copy(preferenceOrder = mutablePrefs)
             } else {
                 // Normal update - no duplicate or same position
-                vote.withPreference(preferenceIndex, value)
+                vote.withPreferenceIndex(preferenceIndex, candidateIndex)
             }
         }
 
@@ -63,20 +63,18 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
             updatedVote
         }
 
-        // Remove if empty (unless it's the last row)
-        if (current[rowIndex].isEmpty && rowIndex < current.size - 1) {
-            current.removeAt(rowIndex)
-        }
+        // Remove if empty (no votes should be removed automatically now)
+        // Votes are only removed via delete button
 
         _votes.value = current
     }
 
-    fun setVotes(votes: List<Vote>, validCandidateIds: Set<String> = emptySet()) {
+    fun setVotes(votes: List<Vote>, maxCandidateIndex: Int = -1) {
         _votes.value = votes.map { vote ->
-            // Filter out invalid candidate IDs if provided
-            val filtered = if (validCandidateIds.isNotEmpty()) {
-                vote.preferenceOrder.filter { id ->
-                    id.isBlank() || validCandidateIds.contains(id)
+            // Filter out invalid candidate indices if provided
+            val filtered = if (maxCandidateIndex >= 0) {
+                vote.preferenceOrder.filter { index ->
+                    index == -1 || index < maxCandidateIndex
                 }
             } else {
                 vote.preferenceOrder
@@ -93,17 +91,17 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
         }
     }
 
-    fun updateCandidateCount(newCount: Int, validCandidateIds: Set<String>) {
+    fun updateCandidateCount(newCount: Int, maxCandidateIndex: Int) {
         candidateCount = newCount
         // Adjust all votes to have correct number of preference columns
         _votes.value = _votes.value.map { vote ->
-            // First, filter out any invalid candidate IDs (deleted candidates)
-            val filtered = vote.preferenceOrder.filter { id ->
-                id.isBlank() || validCandidateIds.contains(id)
+            // First, filter out any invalid candidate indices (deleted candidates)
+            val filtered = vote.preferenceOrder.filter { index ->
+                index == -1 || index < maxCandidateIndex
             }.toMutableList()
 
             // Then adjust size to match new count
-            while (filtered.size < newCount) filtered.add("")
+            while (filtered.size < newCount) filtered.add(-1)
             while (filtered.size > newCount) filtered.removeLast()
 
             vote.copy(preferenceOrder = filtered)
@@ -118,13 +116,13 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
         }
     }
 
-    fun addVote(candidateIds: List<String>) {
+    fun addVote(candidateIndices: List<Int>) {
         val current = _votes.value.toMutableList()
-        // Shuffle candidate IDs to randomize order
-        val randomizedOrder = candidateIds.shuffled()
-        // Pad with empty strings if needed to match candidate count
+        // Shuffle candidate indices to randomize order
+        val randomizedOrder = candidateIndices.shuffled()
+        // Pad with -1 if needed to match candidate count
         val paddedOrder = if (randomizedOrder.size < candidateCount) {
-            randomizedOrder + List(candidateCount - randomizedOrder.size) { "" }
+            randomizedOrder + List(candidateCount - randomizedOrder.size) { -1 }
         } else {
             randomizedOrder.take(candidateCount)
         }

@@ -5,17 +5,17 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Vote(
     val quantity: Int = 0,
-    val preferenceOrder: List<String> = emptyList()
+    val preferenceOrder: List<Int> = emptyList()  // Stores candidate indices, not IDs
 ) {
-    val isEmpty: Boolean get() = quantity == 0 && preferenceOrder.all { it.isBlank() }
+    val isEmpty: Boolean get() = quantity == 0 && preferenceOrder.all { it == -1 }
 
-    fun getPreference(index: Int): String =
-        preferenceOrder.getOrNull(index) ?: ""
+    fun getPreferenceIndex(index: Int): Int =
+        preferenceOrder.getOrNull(index) ?: -1
 
-    fun withPreference(index: Int, candidateId: String): Vote {
+    fun withPreferenceIndex(index: Int, candidateIndex: Int): Vote {
         val newList = preferenceOrder.toMutableList()
-        while (newList.size <= index) newList.add("")
-        newList[index] = candidateId
+        while (newList.size <= index) newList.add(-1)
+        newList[index] = candidateIndex
         return copy(preferenceOrder = newList)
     }
 }

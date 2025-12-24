@@ -32,6 +32,7 @@ class VoteTabulatorViewModel(
     ) { candidates, votes ->
         val nonEmptyCandidates = candidates.filter { !it.isEmpty }
         val nonEmptyVotes = votes.filter { !it.isEmpty }
+        // Engine now handles conversion from indices to IDs
         VoteTabulationEngine.tabulate(nonEmptyCandidates, nonEmptyVotes)
     }.stateIn(
         scope = viewModelScope,
@@ -48,10 +49,10 @@ class VoteTabulatorViewModel(
         viewModelScope.launch {
             candidatesViewModel.candidates.collect { candidates ->
                 val newCount = candidates.size
-                val validCandidateIds = candidates.map { it.id }.toSet()
+                val maxCandidateIndex = candidates.size
                 if (newCount != _candidateCount.value && newCount > 0) {
                     _candidateCount.value = newCount
-                    _votesViewModel.updateCandidateCount(newCount, validCandidateIds)
+                    _votesViewModel.updateCandidateCount(newCount, maxCandidateIndex)
                 }
             }
         }
@@ -72,8 +73,8 @@ class VoteTabulatorViewModel(
     private suspend fun loadState() {
         val state = repository.loadState()
         candidatesViewModel.setCandidates(state.candidates)
-        val validCandidateIds = state.candidates.map { it.id }.toSet()
-        _votesViewModel.setVotes(state.votes, validCandidateIds)
+        val maxCandidateIndex = state.candidates.size
+        _votesViewModel.setVotes(state.votes, maxCandidateIndex)
     }
 
     fun clearAllData() {
@@ -90,19 +91,20 @@ class VoteTabulatorViewModel(
             Candidate("e", "Echo")
         )
 
+        // Sample votes now use indices (0=a, 1=b, 2=c, 3=d, 4=e)
         val sampleVotes = listOf(
-            Vote(5, listOf("a", "c", "b", "e", "d")),
-            Vote(5, listOf("a", "d", "e", "c", "b")),
-            Vote(8, listOf("b", "e", "d", "a", "c")),
-            Vote(3, listOf("c", "a", "b", "e", "d")),
-            Vote(7, listOf("c", "a", "e", "b", "d")),
-            Vote(2, listOf("c", "b", "a", "d", "e")),
-            Vote(7, listOf("d", "c", "e", "b", "a")),
-            Vote(8, listOf("e", "b", "a", "d", "c"))
+            Vote(5, listOf(0, 2, 1, 4, 3)),  // a, c, b, e, d
+            Vote(5, listOf(0, 3, 4, 2, 1)),  // a, d, e, c, b
+            Vote(8, listOf(1, 4, 3, 0, 2)),  // b, e, d, a, c
+            Vote(3, listOf(2, 0, 1, 4, 3)),  // c, a, b, e, d
+            Vote(7, listOf(2, 0, 4, 1, 3)),  // c, a, e, b, d
+            Vote(2, listOf(2, 1, 0, 3, 4)),  // c, b, a, d, e
+            Vote(7, listOf(3, 2, 4, 1, 0)),  // d, c, e, b, a
+            Vote(8, listOf(4, 1, 0, 3, 2))   // e, b, a, d, c
         )
 
         candidatesViewModel.setCandidates(sampleCandidates)
-        val validCandidateIds = sampleCandidates.map { it.id }.toSet()
-        _votesViewModel.setVotes(sampleVotes, validCandidateIds)
+        val maxCandidateIndex = sampleCandidates.size
+        _votesViewModel.setVotes(sampleVotes, maxCandidateIndex)
     }
 }
