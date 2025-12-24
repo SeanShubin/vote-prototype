@@ -119,7 +119,7 @@ actual fun EditableTable(
                                 }
                             }
                         } else if (tableModel.isDraggableColumn(columnIndex)) {
-                            // Render draggable (non-editable) cell
+                            // Render draggable (non-editable) cell with arrow buttons
                             key("cell-$rowIndex-$columnIndex") {
                                 val cellValue = tableModel.getCell(rowIndex, columnIndex)
                                 val position = CellPosition(rowIndex, columnIndex)
@@ -134,6 +134,7 @@ actual fun EditableTable(
                                     style {
                                         property("cursor", "move")
                                         property("user-select", "none")
+                                        property("padding", "4px")
                                         property("background-color", when {
                                             isDragging -> "#d3d3d3"
                                             isDragOver -> "#add8e6"
@@ -190,7 +191,85 @@ actual fun EditableTable(
                                         dragOverCell = null
                                     }
                                 }) {
-                                    Text(cellValue)
+                                    Div(attrs = {
+                                        style {
+                                            property("display", "flex")
+                                            property("align-items", "center")
+                                            property("justify-content", "space-between")
+                                            property("gap", "4px")
+                                        }
+                                    }) {
+                                        // Left arrow
+                                        val canMoveLeft = columnIndex > 1 && tableModel.isDraggableColumn(columnIndex - 1)
+                                        Button(attrs = {
+                                            if (!canMoveLeft) {
+                                                attr("disabled", "disabled")
+                                            }
+                                            onClick { event ->
+                                                event.stopPropagation()
+                                                if (canMoveLeft) {
+                                                    val targetCol = columnIndex - 1
+                                                    tableModel.swapCells(rowIndex, columnIndex, targetCol)
+                                                }
+                                            }
+                                            style {
+                                                property("width", "24px")
+                                                property("height", "24px")
+                                                property("padding", "0")
+                                                property("border", "1px solid #e5e7eb")
+                                                property("background", "white")
+                                                property("cursor", if (canMoveLeft) "pointer" else "not-allowed")
+                                                property("font-size", "14px")
+                                                property("display", "flex")
+                                                property("align-items", "center")
+                                                property("justify-content", "center")
+                                                property("opacity", if (canMoveLeft) "1" else "0.5")
+                                            }
+                                        }) {
+                                            Text("←")
+                                        }
+
+                                        Span(attrs = {
+                                            style {
+                                                property("flex", "1")
+                                                property("text-align", "center")
+                                                property("font-size", "14px")
+                                            }
+                                        }) {
+                                            Text(cellValue)
+                                        }
+
+                                        // Right arrow
+                                        val canMoveRight = columnIndex < tableModel.columnNames.size - 1 &&
+                                                           tableModel.isDraggableColumn(columnIndex + 1)
+                                        Button(attrs = {
+                                            if (!canMoveRight) {
+                                                attr("disabled", "disabled")
+                                            }
+                                            onClick { event ->
+                                                event.stopPropagation()
+                                                if (canMoveRight) {
+                                                    val targetCol = columnIndex + 1
+                                                    tableModel.swapCells(rowIndex, columnIndex, targetCol)
+                                                }
+                                            }
+                                            style {
+                                                property("width", "24px")
+                                                property("height", "24px")
+                                                property("padding", "0")
+                                                property("border", "1px solid #e5e7eb")
+                                                property("background", "white")
+                                                property("cursor", if (canMoveRight) "pointer" else "not-allowed")
+                                                property("font-size", "14px")
+                                                property("display", "flex")
+                                                property("align-items", "center")
+                                                property("justify-content", "center")
+                                                property("opacity", if (canMoveRight) "1" else "0.5")
+                                            }
+                                        }) {
+                                            Text("→")
+                                        }
+                                    }
                                 }
                             }
                         } else {

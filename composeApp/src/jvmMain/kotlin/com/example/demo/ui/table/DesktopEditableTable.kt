@@ -155,7 +155,7 @@ actual fun EditableTable(
                                 }
                             }
                         } else if (tableModel.isDraggableColumn(columnIndex)) {
-                            // Render draggable (non-editable) cell
+                            // Render draggable (non-editable) cell with arrow buttons
                             val position = DeskCellPosition(rowIndex, columnIndex)
                             val isDragging = draggedCell == position
                             val isDragOver = draggedCell != null &&
@@ -216,14 +216,54 @@ actual fun EditableTable(
                                         )
                                     }
                                     .border(1.dp, Color(0xFFE5E7EB))
-                                    .padding(8.dp),
-                                contentAlignment = Alignment.CenterStart
+                                    .padding(4.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = cellValue,
-                                    fontSize = 14.sp,
-                                    color = if (isDragging) Color.Gray else Color.Black
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    // Left arrow
+                                    OutlinedButton(
+                                        onClick = {
+                                            val targetCol = columnIndex - 1
+                                            if (targetCol > 0 && tableModel.isDraggableColumn(targetCol)) {
+                                                tableModel.swapCells(rowIndex, columnIndex, targetCol)
+                                            }
+                                        },
+                                        modifier = Modifier.size(24.dp),
+                                        contentPadding = PaddingValues(0.dp),
+                                        enabled = columnIndex > 1 && tableModel.isDraggableColumn(columnIndex - 1)
+                                    ) {
+                                        Text("←", fontSize = 14.sp)
+                                    }
+
+                                    Text(
+                                        text = cellValue,
+                                        fontSize = 14.sp,
+                                        modifier = Modifier.weight(1f),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        color = if (isDragging) Color.Gray else Color.Black
+                                    )
+
+                                    // Right arrow
+                                    OutlinedButton(
+                                        onClick = {
+                                            val targetCol = columnIndex + 1
+                                            if (targetCol < tableModel.columnNames.size &&
+                                                tableModel.isDraggableColumn(targetCol)) {
+                                                tableModel.swapCells(rowIndex, columnIndex, targetCol)
+                                            }
+                                        },
+                                        modifier = Modifier.size(24.dp),
+                                        contentPadding = PaddingValues(0.dp),
+                                        enabled = columnIndex < tableModel.columnNames.size - 1 &&
+                                                  tableModel.isDraggableColumn(columnIndex + 1)
+                                    ) {
+                                        Text("→", fontSize = 14.sp)
+                                    }
+                                }
                             }
                         } else if (isSelected) {
                             // Render text field for non-dropdown columns
