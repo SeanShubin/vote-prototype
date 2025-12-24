@@ -119,7 +119,7 @@ actual fun EditableTable(
                     ) {
                         if (isNumberSpinner) {
                             // Render number spinner
-                            val currentValue = cellValue.toIntOrNull() ?: 0
+                            val currentValue = cellValue.toIntOrNull() ?: 1
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -127,11 +127,12 @@ actual fun EditableTable(
                             ) {
                                 OutlinedButton(
                                     onClick = {
-                                        val newValue = maxOf(0, currentValue - 1)
+                                        val newValue = maxOf(1, currentValue - 1)
                                         tableModel.setCell(rowIndex, columnIndex, newValue.toString())
                                     },
                                     modifier = Modifier.size(32.dp),
-                                    contentPadding = PaddingValues(0.dp)
+                                    contentPadding = PaddingValues(0.dp),
+                                    enabled = currentValue > 1
                                 ) {
                                     Text("−", fontSize = 18.sp)
                                 }

@@ -49,7 +49,7 @@ actual fun EditableTable(
                             // Render number spinner cell
                             key("cell-$rowIndex-$columnIndex") {
                                 val cellValue = tableModel.getCell(rowIndex, columnIndex)
-                                val currentValue = cellValue.toIntOrNull() ?: 0
+                                val currentValue = cellValue.toIntOrNull() ?: 1
 
                                 Td(attrs = {
                                     style {
@@ -64,10 +64,16 @@ actual fun EditableTable(
                                             property("gap", "4px")
                                         }
                                     }) {
+                                        val canDecrement = currentValue > 1
                                         Button(attrs = {
+                                            if (!canDecrement) {
+                                                attr("disabled", "disabled")
+                                            }
                                             onClick {
-                                                val newValue = maxOf(0, currentValue - 1)
-                                                tableModel.setCell(rowIndex, columnIndex, newValue.toString())
+                                                if (canDecrement) {
+                                                    val newValue = maxOf(1, currentValue - 1)
+                                                    tableModel.setCell(rowIndex, columnIndex, newValue.toString())
+                                                }
                                             }
                                             style {
                                                 property("width", "32px")
@@ -75,11 +81,12 @@ actual fun EditableTable(
                                                 property("padding", "0")
                                                 property("border", "1px solid #e5e7eb")
                                                 property("background", "white")
-                                                property("cursor", "pointer")
+                                                property("cursor", if (canDecrement) "pointer" else "not-allowed")
                                                 property("font-size", "18px")
                                                 property("display", "flex")
                                                 property("align-items", "center")
                                                 property("justify-content", "center")
+                                                property("opacity", if (canDecrement) "1" else "0.5")
                                             }
                                         }) {
                                             Text("−")
