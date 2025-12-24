@@ -142,11 +142,12 @@ actual fun EditableTable(
                                         property("cursor", "move")
                                         property("user-select", "none")
                                         property("padding", "4px")
-                                        property("background-color", when {
-                                            isDragging -> "#d3d3d3"
-                                            isDragOver -> "#add8e6"
-                                            else -> "white"
-                                        })
+                                        // Only set background-color when dragging/dragOver to allow CSS hover to work
+                                        if (isDragging) {
+                                            property("background-color", "#d3d3d3")
+                                        } else if (isDragOver) {
+                                            property("background-color", "#add8e6")
+                                        }
                                     }
 
                                     // Drag start

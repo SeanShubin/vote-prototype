@@ -5,6 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.material3.Button
@@ -162,6 +165,8 @@ actual fun EditableTable(
                             val isDragOver = draggedCell != null &&
                                              draggedCell!!.row == rowIndex &&
                                              dragOverCol == columnIndex
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val isHovered by interactionSource.collectIsHoveredAsState()
 
                             Box(
                                 modifier = Modifier
@@ -170,9 +175,11 @@ actual fun EditableTable(
                                         // Capture actual cell width
                                         cellWidth = coordinates.size.width.toFloat()
                                     }
+                                    .hoverable(interactionSource)
                                     .background(when {
                                         isDragging -> Color(0xFFD3D3D3)
                                         isDragOver -> Color(0xFFADD8E6)
+                                        isHovered -> Color(0xFFF3F4F6)
                                         else -> Color.White
                                     })
                                     .pointerInput(position) {
