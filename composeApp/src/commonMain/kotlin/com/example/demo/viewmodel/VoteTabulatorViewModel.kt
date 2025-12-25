@@ -26,6 +26,13 @@ class VoteTabulatorViewModel(
     private val _candidateCount = MutableStateFlow(0)
     val candidateCount: StateFlow<Int> = _candidateCount.asStateFlow()
 
+    private val _votesEditMode = MutableStateFlow(true)
+    val votesEditMode: StateFlow<Boolean> = _votesEditMode.asStateFlow()
+
+    fun toggleVotesEditMode() {
+        _votesEditMode.value = !_votesEditMode.value
+    }
+
     val tabulationResults: StateFlow<VoteTabulationResults> = combine(
         candidatesViewModel.candidates,
         _votesViewModel.votes

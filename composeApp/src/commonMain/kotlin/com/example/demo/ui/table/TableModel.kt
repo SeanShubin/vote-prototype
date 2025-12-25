@@ -5,6 +5,7 @@ data class DropdownOption(val value: String, val display: String)
 interface TableModel<T> {
     val columnNames: List<String>
     val hasDeleteColumn: Boolean get() = true
+    val editMode: Boolean get() = true
     fun getRows(): List<T>
     val rowCount: Int get() = getRows().size + 1  // +1 for blank last row
 

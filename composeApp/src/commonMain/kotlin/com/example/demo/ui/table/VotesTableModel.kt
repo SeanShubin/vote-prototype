@@ -11,11 +11,12 @@ class VotesTableModel(
     private val viewModel: VotesViewModel,
     private val candidateCount: Int,
     private val candidates: List<Candidate>,
+    override val editMode: Boolean,
     private val rowsProvider: () -> List<Vote>
 ) : TableModel<Vote> {
     override val columnNames: List<String> =
         listOf("quantity") + List(candidateCount) { "id" }
-    override val hasDeleteColumn: Boolean = true
+    override val hasDeleteColumn: Boolean = editMode
     override val rowCount: Int get() = getRows().size  // No blank row for votes
 
     override fun getRows(): List<Vote> = rowsProvider()
@@ -86,8 +87,9 @@ class VotesTableModel(
 fun rememberVotesTableModel(
     viewModel: VotesViewModel,
     candidateCount: Int,
-    candidates: List<Candidate>
+    candidates: List<Candidate>,
+    editMode: Boolean
 ): VotesTableModel {
     val votes by viewModel.votes.collectAsState()
-    return VotesTableModel(viewModel, candidateCount, candidates) { votes }
+    return VotesTableModel(viewModel, candidateCount, candidates, editMode) { votes }
 }

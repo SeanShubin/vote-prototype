@@ -25,6 +25,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
     val votes by viewModel.votesViewModel.votes.collectAsState()
     val candidates by viewModel.candidatesViewModel.candidates.collectAsState()
     val tabulationResults by viewModel.tabulationResults.collectAsState()
+    val votesEditMode by viewModel.votesEditMode.collectAsState()
     val totalVotes = votes.sumOf { it.quantity }
 
     Column(
@@ -45,10 +46,10 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(onClick = { viewModel.clearAllData() }) {
-                Text("Clear All Data")
+                Text("Clear All")
             }
             Button(onClick = { viewModel.loadSampleData() }) {
-                Text("Load Sample Data")
+                Text("Load Sample")
             }
         }
 
@@ -72,17 +73,25 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         val votesTableModel = rememberVotesTableModel(
             viewModel.votesViewModel,
             candidateCount,
-            candidates
+            candidates,
+            votesEditMode
         )
         EditableTable(
             tableModel = votesTableModel,
             modifier = Modifier.padding(bottom = 8.dp)
         )
-        Button(
-            onClick = { votesTableModel.addVote() },
-            modifier = Modifier.padding(bottom = 24.dp)
+        Row(
+            modifier = Modifier.padding(bottom = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Add Vote")
+            if (votesEditMode) {
+                Button(onClick = { votesTableModel.addVote() }) {
+                    Text("Add Vote")
+                }
+            }
+            Button(onClick = { viewModel.toggleVotesEditMode() }) {
+                Text(if (votesEditMode) "View" else "Edit")
+            }
         }
 
         // Error or Results Section

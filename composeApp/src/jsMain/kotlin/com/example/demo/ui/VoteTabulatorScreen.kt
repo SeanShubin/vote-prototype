@@ -18,6 +18,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
     val votes by viewModel.votesViewModel.votes.collectAsState()
     val candidates by viewModel.candidatesViewModel.candidates.collectAsState()
     val tabulationResults by viewModel.tabulationResults.collectAsState()
+    val votesEditMode by viewModel.votesEditMode.collectAsState()
     val totalVotes = votes.sumOf { it.quantity }
 
     Div(attrs = {
@@ -49,7 +50,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                     property("font-size", "14px")
                 }
             }) {
-                Text("Clear All Data")
+                Text("Clear All")
             }
             Button(attrs = {
                 onClick { viewModel.loadSampleData() }
@@ -63,7 +64,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                     property("font-size", "14px")
                 }
             }) {
-                Text("Load Sample Data")
+                Text("Load Sample")
             }
         }
 
@@ -86,7 +87,8 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         val votesTableModel = rememberVotesTableModel(
             viewModel.votesViewModel,
             candidateCount,
-            candidates
+            candidates,
+            votesEditMode
         )
         EditableTable(
             tableModel = votesTableModel
@@ -95,10 +97,28 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             style {
                 property("margin-top", "8px")
                 property("margin-bottom", "24px")
+                property("display", "flex")
+                property("gap", "8px")
             }
         }) {
+            if (votesEditMode) {
+                Button(attrs = {
+                    onClick { votesTableModel.addVote() }
+                    style {
+                        property("padding", "8px 16px")
+                        property("background", "#2563eb")
+                        property("color", "white")
+                        property("border", "none")
+                        property("border-radius", "4px")
+                        property("cursor", "pointer")
+                        property("font-size", "14px")
+                    }
+                }) {
+                    Text("Add Vote")
+                }
+            }
             Button(attrs = {
-                onClick { votesTableModel.addVote() }
+                onClick { viewModel.toggleVotesEditMode() }
                 style {
                     property("padding", "8px 16px")
                     property("background", "#2563eb")
@@ -109,7 +129,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                     property("font-size", "14px")
                 }
             }) {
-                Text("Add Vote")
+                Text(if (votesEditMode) "View" else "Edit")
             }
         }
 
