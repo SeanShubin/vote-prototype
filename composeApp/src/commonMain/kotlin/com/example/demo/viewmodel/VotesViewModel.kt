@@ -92,7 +92,9 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
     }
 
     fun updateCandidateCount(newCount: Int, maxCandidateIndex: Int) {
+        val oldCount = candidateCount
         candidateCount = newCount
+
         // Adjust all votes to have correct number of preference columns
         _votes.value = _votes.value.map { vote ->
             // First, filter out any invalid candidate indices (deleted candidates)
@@ -100,8 +102,17 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
                 index == -1 || index < maxCandidateIndex
             }.toMutableList()
 
-            // Then adjust size to match new count
-            while (filtered.size < newCount) filtered.add(-1)
+            // If candidate count increased, append new candidates at the end
+            if (newCount > oldCount) {
+                // Find which indices are not yet in this vote's preference order
+                val usedIndices = filtered.filter { it != -1 }.toSet()
+                val unusedIndices = (0 until newCount).filter { it !in usedIndices }
+
+                // Append unused indices in order
+                filtered.addAll(unusedIndices)
+            }
+
+            // Trim if count decreased (shouldn't happen after deletions, but safe)
             while (filtered.size > newCount) filtered.removeLast()
 
             vote.copy(preferenceOrder = filtered)
@@ -128,5 +139,17 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
         }
         current.add(Vote(quantity = 1, preferenceOrder = paddedOrder))
         _votes.value = current
+    }
+
+    fun adjustIndicesForDeletedCandidate(deletedIndex: Int) {
+        _votes.value = _votes.value.map { vote ->
+            val adjustedOrder = vote.preferenceOrder
+                .filter { it != deletedIndex }  // Remove deleted candidate from order
+                .map { index ->
+                    // Shift down indices that were after the deleted one
+                    if (index > deletedIndex) index - 1 else index
+                }
+            vote.copy(preferenceOrder = adjustedOrder)
+        }
     }
 }

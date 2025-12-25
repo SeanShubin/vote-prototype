@@ -20,10 +20,10 @@ class VoteTabulatorViewModel(
     private val repository: TabulatorRepository
 ) : ViewModel() {
     val candidatesViewModel = CandidatesViewModel()
-    private var _votesViewModel = VotesViewModel(initialCandidateCount = 5)
+    private var _votesViewModel = VotesViewModel(initialCandidateCount = 0)
     val votesViewModel: VotesViewModel get() = _votesViewModel
 
-    private val _candidateCount = MutableStateFlow(5)
+    private val _candidateCount = MutableStateFlow(0)
     val candidateCount: StateFlow<Int> = _candidateCount.asStateFlow()
 
     val tabulationResults: StateFlow<VoteTabulationResults> = combine(
@@ -45,15 +45,29 @@ class VoteTabulatorViewModel(
             loadState()
         }
 
-        // Watch candidate count changes
+        // Watch candidate count changes and handle deletions
         viewModelScope.launch {
+            var previousCandidates = candidatesViewModel.candidates.value
             candidatesViewModel.candidates.collect { candidates ->
                 val newCount = candidates.size
+                val oldCount = previousCandidates.size
+
+                // Detect if a candidate was deleted
+                if (newCount == oldCount - 1) {
+                    // Find which index was deleted by comparing the lists
+                    val deletedIndex = findDeletedIndex(previousCandidates, candidates)
+                    if (deletedIndex != null) {
+                        _votesViewModel.adjustIndicesForDeletedCandidate(deletedIndex)
+                    }
+                }
+
                 val maxCandidateIndex = candidates.size
-                if (newCount != _candidateCount.value && newCount > 0) {
+                if (newCount != _candidateCount.value) {
                     _candidateCount.value = newCount
                     _votesViewModel.updateCandidateCount(newCount, maxCandidateIndex)
                 }
+
+                previousCandidates = candidates
             }
         }
 
@@ -106,5 +120,17 @@ class VoteTabulatorViewModel(
         candidatesViewModel.setCandidates(sampleCandidates)
         val maxCandidateIndex = sampleCandidates.size
         _votesViewModel.setVotes(sampleVotes, maxCandidateIndex)
+    }
+
+    private fun findDeletedIndex(oldList: List<Candidate>, newList: List<Candidate>): Int? {
+        // Compare lists position by position to find where they differ
+        for (i in newList.indices) {
+            // If the candidates at position i are different, the deletion happened at i
+            if (oldList[i] != newList[i]) {
+                return i
+            }
+        }
+        // If all positions matched, the last candidate was deleted
+        return if (oldList.size > newList.size) oldList.size - 1 else null
     }
 }
