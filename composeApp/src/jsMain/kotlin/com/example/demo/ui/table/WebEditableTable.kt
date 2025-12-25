@@ -207,34 +207,29 @@ actual fun EditableTable(
                                             property("gap", "4px")
                                         }
                                     }) {
-                                        // Left arrow
+                                        // Left arrow (only show if can move left)
                                         val canMoveLeft = columnIndex > 1 && tableModel.isDraggableColumn(columnIndex - 1)
-                                        Button(attrs = {
-                                            if (!canMoveLeft) {
-                                                attr("disabled", "disabled")
-                                            }
-                                            onClick { event ->
-                                                event.stopPropagation()
-                                                if (canMoveLeft) {
-                                                    val targetCol = columnIndex - 1
-                                                    tableModel.swapCells(rowIndex, columnIndex, targetCol)
+                                        if (canMoveLeft) {
+                                            Button(attrs = {
+                                                onClick { event ->
+                                                    event.stopPropagation()
+                                                    tableModel.swapCells(rowIndex, columnIndex, columnIndex - 1)
                                                 }
+                                                style {
+                                                    property("width", "24px")
+                                                    property("height", "24px")
+                                                    property("padding", "0")
+                                                    property("border", "1px solid #e5e7eb")
+                                                    property("background", "white")
+                                                    property("cursor", "pointer")
+                                                    property("font-size", "14px")
+                                                    property("display", "flex")
+                                                    property("align-items", "center")
+                                                    property("justify-content", "center")
+                                                }
+                                            }) {
+                                                Text("←")
                                             }
-                                            style {
-                                                property("width", "24px")
-                                                property("height", "24px")
-                                                property("padding", "0")
-                                                property("border", "1px solid #e5e7eb")
-                                                property("background", "white")
-                                                property("cursor", if (canMoveLeft) "pointer" else "not-allowed")
-                                                property("font-size", "14px")
-                                                property("display", "flex")
-                                                property("align-items", "center")
-                                                property("justify-content", "center")
-                                                property("opacity", if (canMoveLeft) "1" else "0.5")
-                                            }
-                                        }) {
-                                            Text("←")
                                         }
 
                                         Span(attrs = {
@@ -247,35 +242,30 @@ actual fun EditableTable(
                                             Text(cellValue)
                                         }
 
-                                        // Right arrow
+                                        // Right arrow (only show if can move right)
                                         val canMoveRight = columnIndex < tableModel.columnNames.size - 1 &&
                                                            tableModel.isDraggableColumn(columnIndex + 1)
-                                        Button(attrs = {
-                                            if (!canMoveRight) {
-                                                attr("disabled", "disabled")
-                                            }
-                                            onClick { event ->
-                                                event.stopPropagation()
-                                                if (canMoveRight) {
-                                                    val targetCol = columnIndex + 1
-                                                    tableModel.swapCells(rowIndex, columnIndex, targetCol)
+                                        if (canMoveRight) {
+                                            Button(attrs = {
+                                                onClick { event ->
+                                                    event.stopPropagation()
+                                                    tableModel.swapCells(rowIndex, columnIndex, columnIndex + 1)
                                                 }
+                                                style {
+                                                    property("width", "24px")
+                                                    property("height", "24px")
+                                                    property("padding", "0")
+                                                    property("border", "1px solid #e5e7eb")
+                                                    property("background", "white")
+                                                    property("cursor", "pointer")
+                                                    property("font-size", "14px")
+                                                    property("display", "flex")
+                                                    property("align-items", "center")
+                                                    property("justify-content", "center")
+                                                }
+                                            }) {
+                                                Text("→")
                                             }
-                                            style {
-                                                property("width", "24px")
-                                                property("height", "24px")
-                                                property("padding", "0")
-                                                property("border", "1px solid #e5e7eb")
-                                                property("background", "white")
-                                                property("cursor", if (canMoveRight) "pointer" else "not-allowed")
-                                                property("font-size", "14px")
-                                                property("display", "flex")
-                                                property("align-items", "center")
-                                                property("justify-content", "center")
-                                                property("opacity", if (canMoveRight) "1" else "0.5")
-                                            }
-                                        }) {
-                                            Text("→")
                                         }
                                     }
                                 }

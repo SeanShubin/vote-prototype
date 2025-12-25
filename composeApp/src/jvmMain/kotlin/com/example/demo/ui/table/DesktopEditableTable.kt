@@ -232,19 +232,18 @@ actual fun EditableTable(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    // Left arrow
-                                    OutlinedButton(
-                                        onClick = {
-                                            val targetCol = columnIndex - 1
-                                            if (targetCol > 0 && tableModel.isDraggableColumn(targetCol)) {
-                                                tableModel.swapCells(rowIndex, columnIndex, targetCol)
-                                            }
-                                        },
-                                        modifier = Modifier.size(24.dp),
-                                        contentPadding = PaddingValues(0.dp),
-                                        enabled = columnIndex > 1 && tableModel.isDraggableColumn(columnIndex - 1)
-                                    ) {
-                                        Text("←", fontSize = 14.sp)
+                                    // Left arrow (only show if can move left)
+                                    val canMoveLeft = columnIndex > 1 && tableModel.isDraggableColumn(columnIndex - 1)
+                                    if (canMoveLeft) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                tableModel.swapCells(rowIndex, columnIndex, columnIndex - 1)
+                                            },
+                                            modifier = Modifier.size(24.dp),
+                                            contentPadding = PaddingValues(0.dp)
+                                        ) {
+                                            Text("←", fontSize = 14.sp)
+                                        }
                                     }
 
                                     Text(
@@ -255,21 +254,19 @@ actual fun EditableTable(
                                         color = if (isDragging) Color.Gray else Color.Black
                                     )
 
-                                    // Right arrow
-                                    OutlinedButton(
-                                        onClick = {
-                                            val targetCol = columnIndex + 1
-                                            if (targetCol < tableModel.columnNames.size &&
-                                                tableModel.isDraggableColumn(targetCol)) {
-                                                tableModel.swapCells(rowIndex, columnIndex, targetCol)
-                                            }
-                                        },
-                                        modifier = Modifier.size(24.dp),
-                                        contentPadding = PaddingValues(0.dp),
-                                        enabled = columnIndex < tableModel.columnNames.size - 1 &&
-                                                  tableModel.isDraggableColumn(columnIndex + 1)
-                                    ) {
-                                        Text("→", fontSize = 14.sp)
+                                    // Right arrow (only show if can move right)
+                                    val canMoveRight = columnIndex < tableModel.columnNames.size - 1 &&
+                                                       tableModel.isDraggableColumn(columnIndex + 1)
+                                    if (canMoveRight) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                tableModel.swapCells(rowIndex, columnIndex, columnIndex + 1)
+                                            },
+                                            modifier = Modifier.size(24.dp),
+                                            contentPadding = PaddingValues(0.dp)
+                                        ) {
+                                            Text("→", fontSize = 14.sp)
+                                        }
                                     }
                                 }
                             }
