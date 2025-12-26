@@ -242,18 +242,17 @@ actual fun EditableTable(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        // Left arrow (only show if can move left)
+                                        // Left arrow
                                         val canMoveLeft = columnIndex > 1 && tableModel.isDraggableColumn(columnIndex - 1)
-                                        if (canMoveLeft) {
-                                            OutlinedButton(
-                                                onClick = {
-                                                    tableModel.swapCells(rowIndex, columnIndex, columnIndex - 1)
-                                                },
-                                                modifier = Modifier.size(24.dp),
-                                                contentPadding = PaddingValues(0.dp)
-                                            ) {
-                                                Text("←", fontSize = 14.sp)
-                                            }
+                                        OutlinedButton(
+                                            onClick = {
+                                                tableModel.swapCells(rowIndex, columnIndex, columnIndex - 1)
+                                            },
+                                            modifier = Modifier.size(24.dp),
+                                            contentPadding = PaddingValues(0.dp),
+                                            enabled = canMoveLeft
+                                        ) {
+                                            Text("←", fontSize = 14.sp)
                                         }
 
                                         Text(
@@ -264,19 +263,18 @@ actual fun EditableTable(
                                             color = if (isDragging) Color.Gray else Color.Black
                                         )
 
-                                        // Right arrow (only show if can move right)
+                                        // Right arrow
                                         val canMoveRight = columnIndex < tableModel.columnNames.size - 1 &&
                                                            tableModel.isDraggableColumn(columnIndex + 1)
-                                        if (canMoveRight) {
-                                            OutlinedButton(
-                                                onClick = {
-                                                    tableModel.swapCells(rowIndex, columnIndex, columnIndex + 1)
-                                                },
-                                                modifier = Modifier.size(24.dp),
-                                                contentPadding = PaddingValues(0.dp)
-                                            ) {
-                                                Text("→", fontSize = 14.sp)
-                                            }
+                                        OutlinedButton(
+                                            onClick = {
+                                                tableModel.swapCells(rowIndex, columnIndex, columnIndex + 1)
+                                            },
+                                            modifier = Modifier.size(24.dp),
+                                            contentPadding = PaddingValues(0.dp),
+                                            enabled = canMoveRight
+                                        ) {
+                                            Text("→", fontSize = 14.sp)
                                         }
                                     }
                                 }
