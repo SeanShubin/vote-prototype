@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schulze Voting Method</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+            color: #333;
+        }
+        .nav-header {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 10px 0;
+            border-bottom: 2px solid #3498db;
+            margin-bottom: 20px;
+            z-index: 100;
+        }
+        .back-link {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        .back-link:hover {
+            background: #2980b9;
+            text-decoration: none;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+            margin-top: 1.5em;
+        }
+        h1 {
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 0.3em;
+        }
+        h2 {
+            border-bottom: 1px solid #bdc3c7;
+            padding-bottom: 0.2em;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        pre code {
+            display: block;
+            white-space: pre;
+        }
+        pre code:first-line {
+            text-indent: 0;
+        }
+        blockquote {
+            border-left: 4px solid #3498db;
+            padding-left: 20px;
+            margin-left: 0;
+            color: #555;
+            font-style: italic;
+        }
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        ul, ol {
+            padding-left: 30px;
+        }
+        li {
+            margin: 0.5em 0;
+        }
+    </style>
+</head>
+<body>
+<div class="nav-header">
+    <a href="index.html" class="back-link">← Back to Vote Tabulator</a>
+</div>
+<h1>Spoiler free voting method</h1>
+<h2>Goal</h2>
+<ul>
+<li>Given many individuals with preferences between candidates, each expressed as an ordered ranking</li>
+<li>Return a single ordered ranking of candidates that reflects the combined preferences of the voters</li>
+<li>A voter expressing their true preference should not have to worry about their vote working against them</li>
+<li>Many voting systems, such as first past the post or instant runoff voting, incentivize voting tactically for the lessor of two evils rather than expressing true preference.</li>
+</ul>
+<h2>Mechanics</h2>
+<ul>
+<li>Instead of checking which candidate got the most votes, as in first past the post voting</li>
+<li>Instead of checking which candidate got the least number of votes, as in instant runoff voting</li>
+<li>Each candidate is compared individually to each other candidate</li>
+<li>If one candidate wins in comparison to every other candidate, that candidate will win (this is known as the Condorcet Criterion)</li>
+</ul>
+<h1>Cycles</h1>
+<ul>
+<li>If we end up with a cycle, for example, a beats b, b beats c, and c beats a</li>
+<li>we also consider indirect paths to victory and take the strongest path among them</li>
+<li>for example, if a beats c by 20 votes, yet a beats b by 30 votes, and b beats c by 40 votes, then the indirect path from a to c is a to b to c by 30 votes, as each path is only as strong as its weakest link</li>
+<li>if we only consider the strongest path between each pair of candidates, there can be no cycles, and we can arrange the candidates in the corresponding order</li>
+<li>(this is known as the Schulze Method)</li>
+</ul>
+<h2>Examples</h2>
+<h3>Why pairwise methods are superior to first past the post</h3>
+<p>Let&#39;s say you have 3 candidates, let&#39;s call them &quot;minor-improvements&quot;, &quot;status-quo&quot;, and &quot;radical-changes&quot;.</p>
+<pre><code>30% of the population prefers minor-improvements, then status-quo, then radical-changes
+30% of the population prefers status-quo, then minor-improvements, then radical-changes
+40% of the population prefers radical-changes, then minor-improvements, then status-quo
+</code></pre>
+<p>If you are only counting who has the most first place votes, radical-changes would win, even though this does not accurately reflect voter preference.
+To see why consider this:</p>
+<pre><code>70% of the voters would rather have minor-improvements than status-quo
+60% of the voters would rather have minor-improvements than radical-changes
+60% of the voters would rather have status-quo than radical-changes
+</code></pre>
+<p>When the candidates are compared in pairs, it is obvious the accurate voter preference is minor-improvements, then status-quo, then radical-changes.
+But when only the voter&#39;s top most candidate is considered, we have thrown away so much information that the least preferred candidate, radical-changes, actually wins.
+In a pairwise method, the candidates in this same situation would be ranked minor-improvements, then status-quo, then radical-changes, which is consistent with the actual voter preference.</p>
+<h3>How pairwise methods reduce tactical voting</h3>
+<p>Consider this dilemma</p>
+<pre><code>3 voters prefer minor-improvements, then status-quo, then radical-changes
+4 voters prefer status-quo, then minor-improvements, then radical-changes
+2 voters prefer radical-changes, then minor-improvements, then status-quo
+</code></pre>
+<p>If we are counting the most first place votes or doing instant runoff voting, although the 2 voters prefer radical-changes, they don&#39;t dare vote that way because that would throw the election to status-quo rather than minor-improvements.
+It is in the best interest of the 2 voters to not express their preference accurately.
+This unfairly misrepresents the number of voters who actually preferred radical-changes, as that information about their preference was lost.
+A pairwise method would compare the candidates in pairs, like so:</p>
+<pre><code>minor-improvements defeats status-quo 5 to 4
+minor-improvements defeats radical-changes 7 to 2
+status-quo defeats radical-changes 7 to 2
+</code></pre>
+<p>So the ranking becomes minor-improvements, then status-quo, then radical-changes.
+In a pairwise method, the 2 voters could accurately express their vote, without sabotaging their own interests by causing status-quo to defeat minor-improvements.</p>
+<h3>Why pairwise methods are superior to instant runoff voting</h3>
+<p>Instant runoff voting works like this:</p>
+<blockquote>
+<p>Ballots are initially counted for each elector&#39;s top choice, losing candidates are eliminated, and ballots for losing candidates are redistributed until one candidate is the top remaining choice of a majority of the voters.</p>
+</blockquote>
+<p>The problem here is that since only the top choices are counted each round, candidates closer to the consensus preference can be the first ones eliminated.
+To illustrate this, consider a contrived case with 4 candidates.
+While each voter has their top choice, each voter would rather have &quot;satisfactory&quot; instead another voter&#39;s top choice</p>
+<pre><code>4 voters prefer niche, then satisfactory, then bought, then cult
+3 voters prefer bought, then satisfactory, then niche, then cult
+3 voters prefer cult, then satisfactory, then niche, then bought
+</code></pre>
+<p>In both instant runoff and first past the post, the candidate &quot;niche&quot; wins, even though 60% of the voters prefer &quot;satisfactory&quot; to &quot;niche&quot;.
+This is because &quot;satisfactory&quot;, the one every single voter preferred over someone else&#39;s top candidate, was the first one eliminated.</p>
+<h3>How circular ambiguities are resolved using the “schulze method”</h3>
+<p>Let&#39;s say you have 3 candidates, call them &quot;rock&quot;, &quot;paper&quot;, and &quot;scissors&quot;.
+Initially there are 9 votes, like so</p>
+<pre><code>3 voters rank candidates in this order: rock, scissors, paper
+3 voters rank candidates in this order: paper, rock, scissors
+3 voters rank candidates in this order: scissors, paper, rock
+</code></pre>
+<p>This results in a 3 way tie.
+Now what would you expect to happen if a 10th voter voted as follows?</p>
+<pre><code>1 voter ranks candidates in this order: rock, scissors, paper
+</code></pre>
+<p>The obvious answer is that now we have enough information to break the tie, ending up with an outcome the same as the last ballot cast.
+How this result can be computed is a little less obvious, consider this</p>
+<pre><code>rock defeats scissors 7 to 3
+paper beats rock 6 to 4
+scissors defeats paper 7 to 3
+</code></pre>
+<p>We appear to be going in a circle, indicating all candidates are still tied.
+This is why we need the schulze method to detect that the tie has actually been broken.
+The algorithm is a bit complex, but here is how it works conceptually.</p>
+<p>We figure out the &quot;strongest path&quot; for each pair of candidates.
+The direct paths have the following strengths</p>
+<pre><code>rock    -(7)-scissors = 7
+scissors-(3)-rock     = 3
+paper   -(6)-rock     = 6
+rock    -(4)-paper    = 4
+scissors-(7)-paper    = 7
+paper   -(3)-scissors = 3
+</code></pre>
+<p>However, if we consider the indirect paths, we get</p>
+<pre><code>rock    -(4)-paper   -(3)-scissors = 3
+scissors-(7)-paper   -(6)-rock     = 6
+paper   -(3)-scissors-(3)-rock     = 3
+rock    -(7)-scissors-(7)-paper    = 7
+scissors-(3)-rock    -(4)-paper    = 3
+paper   -(6)-rock    -(7)-scissors = 6
+</code></pre>
+<p>The result number on the right is the minimum of the two numbers on the left, you are only as strong as your weakest link.
+Now that we have two possible paths to each pairing, we take the strongest ones</p>
+<pre><code>rock    -(7)-scissors              = 7
+scissors-(7)-paper   -(6)-rock     = 6
+paper   -(6)-rock                  = 6
+rock    -(7)-scissors-(7)-paper    = 7
+scissors-(7)-paper                 = 7
+paper   -(6)-rock    -(7)-scissors = 6
+</code></pre>
+<p>This results in the following</p>
+<pre><code>rock defeats scissors 7 to 6
+rock beats paper 7 to 6
+scissors defeats paper 7 to 6
+</code></pre>
+<p>This finally gives us exactly the result we intuitively expected</p>
+<pre><code>1st rock
+2nd scissors
+3rd paper
+</code></pre>
+<h3>Verifying results against example on wikipedia</h3>
+<p>The &quot;Load Sample&quot; button loads the same numbers used on the <a href="https://en.wikipedia.org/wiki/Schulze_method">wikipedia</a> page for the schulze method.
+It illustrates a much more complicated cycle than the rock-paper-scissors example above.</p>
+
+</body>
+</html>

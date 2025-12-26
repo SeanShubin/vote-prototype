@@ -66,6 +66,22 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             }) {
                 Text("Load Sample")
             }
+            Button(attrs = {
+                onClick {
+                    kotlinx.browser.window.open("methodology.html", "_blank")
+                }
+                style {
+                    property("padding", "8px 16px")
+                    property("background", "#16a34a")
+                    property("color", "white")
+                    property("border", "none")
+                    property("border-radius", "4px")
+                    property("cursor", "pointer")
+                    property("font-size", "14px")
+                }
+            }) {
+                Text("Methodology")
+            }
         }
 
         // Candidates Table

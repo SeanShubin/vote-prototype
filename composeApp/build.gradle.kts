@@ -14,8 +14,8 @@ kotlin {
 
     js {
         browser {
-            webpackTask {
-                mainOutputFileName = "app.js"
+            commonWebpackConfig {
+                outputFileName = "app.js"
             }
         }
         binaries.executable()
@@ -46,6 +46,16 @@ kotlin {
     }
 }
 
+
+// Auto-convert markdown docs before JS builds
+tasks.matching { it.name.startsWith("jsBrowser") }.configureEach {
+    doFirst {
+        exec {
+            workingDir(projectDir.parentFile)
+            commandLine("bash", "scripts/convert-docs.sh")
+        }
+    }
+}
 
 compose.desktop {
     application {
