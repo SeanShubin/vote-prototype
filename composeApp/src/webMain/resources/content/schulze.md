@@ -147,3 +147,7 @@ This finally gives us exactly the result we intuitively expected
 
 The "Load Sample" button loads the same numbers used on the [wikipedia](https://en.wikipedia.org/wiki/Schulze_method) page for the schulze method.
 It illustrates a much more complicated cycle than the rock-paper-scissors example above.
+
+## Voting Criteria
+- But what about `<insert voting criteria here>`?  Doesn't that make this voting system invalid?
+- This is a practical solution to the very real problem of people feeling they cannot express their true preference because the mechanics of the voting system will work against them if they do.  There are infinitely many criteria one can imagine such that it is logically impossible for any voting method to meet all of them, but ask yourself what problem you are trying to solve.  Can you think of a specific example where expressing your preferences honestly causes the outcome to be further away from what you want?  If not, then this voting system is working just fine.
