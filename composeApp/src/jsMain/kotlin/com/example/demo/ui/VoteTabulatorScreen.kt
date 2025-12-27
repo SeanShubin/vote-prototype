@@ -226,5 +226,22 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                 )
             }
         }
+
+        // Deployment timestamp footer
+        Div(attrs = {
+            style {
+                property("position", "fixed")
+                property("bottom", "8px")
+                property("right", "8px")
+                property("font-size", "11px")
+                property("color", "#999")
+                property("pointer-events", "none")
+            }
+        }) {
+            val deployTime = kotlinx.browser.document.querySelector("meta[name='deploy-time']")?.getAttribute("content")
+            if (deployTime != null) {
+                Text("Deployed: $deployTime")
+            }
+        }
     }
 }

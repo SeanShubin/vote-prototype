@@ -24,7 +24,22 @@ export AWS_REGION
 
 echo "Building production bundle..."
 cd "$PROJECT_ROOT"
-./gradlew :composeApp:jsBrowserProductionWebpack
+./gradlew :composeApp:jsBrowserDistribution
+
+# Verify build output exists
+if [ ! -f "$BUILD_DIR/index.html" ]; then
+    echo "Error: Build did not create $BUILD_DIR/index.html"
+    exit 1
+fi
+
+# Add deployment timestamp to index.html
+DEPLOY_TIME=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
+INDEX_FILE="$BUILD_DIR/index.html"
+# Remove any existing deploy-time meta tags
+sed -i.bak '/<meta name="deploy-time"/d' "$INDEX_FILE"
+# Add new deploy-time meta tag
+sed -i.bak "s|</head>|<meta name=\"deploy-time\" content=\"$DEPLOY_TIME\">\n</head>|" "$INDEX_FILE"
+rm "$INDEX_FILE.bak"
 
 echo "Deploying to $S3_BUCKET..."
 aws s3 sync "$BUILD_DIR" "$S3_BUCKET" \
@@ -33,5 +48,13 @@ aws s3 sync "$BUILD_DIR" "$S3_BUCKET" \
     --exclude "*.map" \
     --exclude ".DS_Store"
 
+echo "Invalidating CloudFront cache..."
+INVALIDATION_ID=$(aws cloudfront create-invalidation \
+    --distribution-id E2I9MMCGMJ1ZXR \
+    --paths "/*" \
+    --query 'Invalidation.Id' \
+    --output text)
+
 echo "✓ Deployed to pairwisevote.com"
-echo "Note: CloudFront cache may take 5-15 minutes to update"
+echo "✓ CloudFront invalidation created: $INVALIDATION_ID"
+echo "Note: Changes will be visible in 1-5 minutes"
