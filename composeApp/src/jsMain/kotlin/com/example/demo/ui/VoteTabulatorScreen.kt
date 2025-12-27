@@ -68,7 +68,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             }
             Button(attrs = {
                 onClick {
-                    kotlinx.browser.window.open("methodology.html", "_blank")
+                    kotlinx.browser.window.location.href = "methodology.html"
                 }
                 style {
                     property("padding", "8px 16px")
