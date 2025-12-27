@@ -50,8 +50,9 @@ kotlin {
 // Auto-convert markdown docs before JS builds
 tasks.matching { it.name.startsWith("jsBrowser") }.configureEach {
     doFirst {
+        val projectRootDir = layout.projectDirectory.asFile.parentFile
         exec {
-            workingDir(projectDir.parentFile)
+            workingDir(projectRootDir)
             commandLine("bash", "scripts/convert-docs.sh")
         }
     }

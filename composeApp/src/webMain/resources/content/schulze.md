@@ -12,7 +12,7 @@
 - Each candidate is compared individually to each other candidate
 - If one candidate wins in comparison to every other candidate, that candidate will win (this is known as the Condorcet Criterion)
 
-# Cycles
+## Cycles
 - If we end up with a cycle, for example, a beats b, b beats c, and c beats a
 - we also consider indirect paths to victory and take the strongest path among them
 - for example, if a beats c by 20 votes, yet a beats b by 30 votes, and b beats c by 40 votes, then the indirect path from a to c is a to b to c by 30 votes, as each path is only as strong as its weakest link
