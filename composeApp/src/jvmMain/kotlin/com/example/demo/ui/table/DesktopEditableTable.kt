@@ -9,6 +9,8 @@ import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -26,9 +28,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.LocalTextStyle
 
 data class DeskCellPosition(val row: Int, val col: Int)
 
@@ -141,12 +146,36 @@ actual fun EditableTable(
                                         Text("−", fontSize = 18.sp)
                                     }
 
-                                    Text(
-                                        text = cellValue,
-                                        fontSize = 14.sp,
-                                        modifier = Modifier.weight(1f),
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                    )
+                                    Box(
+                                        modifier = Modifier.widthIn(min = 40.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        BasicTextField(
+                                            value = cellValue,
+                                            onValueChange = { newValue ->
+                                                val parsed = newValue.toIntOrNull()
+                                                if (parsed != null && parsed >= 1) {
+                                                    tableModel.setCell(rowIndex, columnIndex, newValue)
+                                                } else if (newValue.isEmpty()) {
+                                                    // Allow empty while typing, will revert to 1 on blur
+                                                    tableModel.setCell(rowIndex, columnIndex, newValue)
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .wrapContentWidth()
+                                                .onFocusChanged { focusState ->
+                                                    if (!focusState.hasFocus && cellValue.isEmpty()) {
+                                                        tableModel.setCell(rowIndex, columnIndex, "1")
+                                                    }
+                                                },
+                                            textStyle = LocalTextStyle.current.copy(
+                                                fontSize = 14.sp,
+                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                            ),
+                                            singleLine = true,
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                        )
+                                    }
 
                                     OutlinedButton(
                                         onClick = {

@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import kotlinx.browser.document
 import kotlinx.browser.window
+import org.jetbrains.compose.web.attributes.InputType
 import org.jetbrains.compose.web.dom.*
 import org.w3c.dom.HTMLTableCellElement
 import org.w3c.dom.events.EventTarget
@@ -93,15 +94,35 @@ actual fun EditableTable(
                                                 Text("−")
                                             }
 
-                                            Span(attrs = {
+                                            Input(type = InputType.Text, attrs = {
+                                                value(cellValue)
+                                                attr("inputmode", "numeric")
+                                                attr("pattern", "[0-9]*")
+                                                attr("size", maxOf(3, cellValue.length).toString())
+                                                onInput { event ->
+                                                    val newValue = (event.target as? org.w3c.dom.HTMLInputElement)?.value ?: ""
+                                                    val parsed = newValue.toIntOrNull()
+                                                    if (parsed != null && parsed >= 1) {
+                                                        tableModel.setCell(rowIndex, columnIndex, newValue)
+                                                    } else if (newValue.isEmpty()) {
+                                                        // Allow empty while typing
+                                                        tableModel.setCell(rowIndex, columnIndex, newValue)
+                                                    }
+                                                }
+                                                onFocusOut {
+                                                    // If empty on blur, reset to 1
+                                                    if (cellValue.isEmpty() || cellValue.toIntOrNull() == null || cellValue.toInt() < 1) {
+                                                        tableModel.setCell(rowIndex, columnIndex, "1")
+                                                    }
+                                                }
                                                 style {
-                                                    property("flex", "1")
                                                     property("text-align", "center")
                                                     property("font-size", "14px")
+                                                    property("border", "none")
+                                                    property("outline", "none")
+                                                    property("padding", "4px")
                                                 }
-                                            }) {
-                                                Text(cellValue)
-                                            }
+                                            })
 
                                             Button(attrs = {
                                                 onClick {
