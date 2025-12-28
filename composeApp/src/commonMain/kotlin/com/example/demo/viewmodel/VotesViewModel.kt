@@ -102,14 +102,12 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
                 index == -1 || index < maxCandidateIndex
             }.toMutableList()
 
-            // If candidate count increased, append new candidates at the end
+            // If candidate count increased, append the NEW candidate indices
             if (newCount > oldCount) {
-                // Find which indices are not yet in this vote's preference order
-                val usedIndices = filtered.filter { it != -1 }.toSet()
-                val unusedIndices = (0 until newCount).filter { it !in usedIndices }
-
-                // Append unused indices in order
-                filtered.addAll(unusedIndices)
+                // Only append the newly added candidates (from oldCount to newCount)
+                for (newIndex in oldCount until newCount) {
+                    filtered.add(newIndex)
+                }
             }
 
             // Trim if count decreased (shouldn't happen after deletions, but safe)

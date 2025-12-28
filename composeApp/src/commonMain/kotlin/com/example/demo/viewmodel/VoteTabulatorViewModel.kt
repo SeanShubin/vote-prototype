@@ -95,6 +95,8 @@ class VoteTabulatorViewModel(
         val state = repository.loadState()
         candidatesViewModel.setCandidates(state.candidates)
         val maxCandidateIndex = state.candidates.size
+        // Update candidate count in VotesViewModel before setting votes
+        _votesViewModel.updateCandidateCount(maxCandidateIndex, maxCandidateIndex)
         _votesViewModel.setVotes(state.votes, maxCandidateIndex)
     }
 
@@ -126,6 +128,8 @@ class VoteTabulatorViewModel(
 
         candidatesViewModel.setCandidates(sampleCandidates)
         val maxCandidateIndex = sampleCandidates.size
+        // Update candidate count in VotesViewModel before setting votes
+        _votesViewModel.updateCandidateCount(maxCandidateIndex, maxCandidateIndex)
         _votesViewModel.setVotes(sampleVotes, maxCandidateIndex)
     }
 
