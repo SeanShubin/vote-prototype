@@ -2,7 +2,7 @@ package com.example.demo.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.demo.domain.VoteTabulationEngine
+import com.example.demo.domain.TabulationEngine
 import com.example.demo.domain.VoteTabulationResults
 import com.example.demo.model.Candidate
 import com.example.demo.model.Vote
@@ -17,11 +17,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class VoteTabulatorViewModel(
-    private val repository: TabulatorRepository
+    private val repository: TabulatorRepository,
+    val candidatesViewModel: CandidatesViewModel,
+    val votesViewModel: VotesViewModel,
+    private val tabulationEngine: TabulationEngine
 ) : ViewModel() {
-    val candidatesViewModel = CandidatesViewModel()
-    private var _votesViewModel = VotesViewModel(initialCandidateCount = 0)
-    val votesViewModel: VotesViewModel get() = _votesViewModel
 
     private val _candidateCount = MutableStateFlow(0)
     val candidateCount: StateFlow<Int> = _candidateCount.asStateFlow()
@@ -35,12 +35,12 @@ class VoteTabulatorViewModel(
 
     val tabulationResults: StateFlow<VoteTabulationResults> = combine(
         candidatesViewModel.candidates,
-        _votesViewModel.votes
+        votesViewModel.votes
     ) { candidates, votes ->
         val nonEmptyCandidates = candidates.filter { !it.isEmpty }
         val nonEmptyVotes = votes.filter { !it.isEmpty }
         // Engine now handles conversion from indices to IDs
-        VoteTabulationEngine.tabulate(nonEmptyCandidates, nonEmptyVotes)
+        tabulationEngine.tabulate(nonEmptyCandidates, nonEmptyVotes)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -64,14 +64,14 @@ class VoteTabulatorViewModel(
                     // Find which index was deleted by comparing the lists
                     val deletedIndex = findDeletedIndex(previousCandidates, candidates)
                     if (deletedIndex != null) {
-                        _votesViewModel.adjustIndicesForDeletedCandidate(deletedIndex)
+                        votesViewModel.adjustIndicesForDeletedCandidate(deletedIndex)
                     }
                 }
 
                 val maxCandidateIndex = candidates.size
                 if (newCount != _candidateCount.value) {
                     _candidateCount.value = newCount
-                    _votesViewModel.updateCandidateCount(newCount, maxCandidateIndex)
+                    votesViewModel.updateCandidateCount(newCount, maxCandidateIndex)
                 }
 
                 previousCandidates = candidates
@@ -82,7 +82,7 @@ class VoteTabulatorViewModel(
         viewModelScope.launch {
             combine(
                 candidatesViewModel.candidates,
-                _votesViewModel.votes
+                votesViewModel.votes
             ) { candidates, votes ->
                 VoteTabulatorState(candidates, votes)
             }.collect { state ->
@@ -96,13 +96,13 @@ class VoteTabulatorViewModel(
         candidatesViewModel.setCandidates(state.candidates)
         val maxCandidateIndex = state.candidates.size
         // Update candidate count in VotesViewModel before setting votes
-        _votesViewModel.updateCandidateCount(maxCandidateIndex, maxCandidateIndex)
-        _votesViewModel.setVotes(state.votes, maxCandidateIndex)
+        votesViewModel.updateCandidateCount(maxCandidateIndex, maxCandidateIndex)
+        votesViewModel.setVotes(state.votes, maxCandidateIndex)
     }
 
     fun clearAllData() {
         candidatesViewModel.setCandidates(emptyList())
-        _votesViewModel.setVotes(emptyList())
+        votesViewModel.setVotes(emptyList())
     }
 
     fun loadSampleData() {
@@ -129,8 +129,8 @@ class VoteTabulatorViewModel(
         candidatesViewModel.setCandidates(sampleCandidates)
         val maxCandidateIndex = sampleCandidates.size
         // Update candidate count in VotesViewModel before setting votes
-        _votesViewModel.updateCandidateCount(maxCandidateIndex, maxCandidateIndex)
-        _votesViewModel.setVotes(sampleVotes, maxCandidateIndex)
+        votesViewModel.updateCandidateCount(maxCandidateIndex, maxCandidateIndex)
+        votesViewModel.setVotes(sampleVotes, maxCandidateIndex)
     }
 
     private fun findDeletedIndex(oldList: List<Candidate>, newList: List<Candidate>): Int? {

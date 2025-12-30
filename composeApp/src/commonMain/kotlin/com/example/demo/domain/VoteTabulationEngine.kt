@@ -7,8 +7,13 @@ import com.example.demo.model.Candidate
 import com.example.demo.model.Vote
 import com.example.demo.domain.schulze.Vote as DomainVote
 
-object VoteTabulationEngine {
-    fun tabulate(
+interface TabulationEngine {
+    fun tabulate(candidates: List<Candidate>, votes: List<Vote>): VoteTabulationResults
+    fun validate(candidates: List<Candidate>, votes: List<Vote>): List<String>
+}
+
+object VoteTabulationEngine : TabulationEngine {
+    override fun tabulate(
         candidates: List<Candidate>,
         votes: List<Vote>
     ): VoteTabulationResults {
@@ -45,7 +50,7 @@ object VoteTabulationEngine {
         return result
     }
 
-    fun validate(
+    override fun validate(
         candidates: List<Candidate>,
         votes: List<Vote>
     ): List<String> {

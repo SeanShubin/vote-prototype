@@ -33,7 +33,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.text.LocalTextStyle
 
 data class DeskCellPosition(val row: Int, val col: Int)
 
@@ -168,7 +167,7 @@ actual fun EditableTable(
                                                         tableModel.setCell(rowIndex, columnIndex, "1")
                                                     }
                                                 },
-                                            textStyle = LocalTextStyle.current.copy(
+                                            textStyle = androidx.compose.ui.text.TextStyle(
                                                 fontSize = 14.sp,
                                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                             ),
