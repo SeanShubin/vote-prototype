@@ -1,5 +1,7 @@
 package com.example.demo.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,13 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.demo.ui.analysis.PlacingsTable
-import com.example.demo.ui.analysis.PreferencesTable
-import com.example.demo.ui.analysis.StrongestPathsTable
-import com.example.demo.ui.table.EditableTable
-import com.example.demo.ui.table.rememberCandidatesTableModel
-import com.example.demo.ui.table.rememberVotesTableModel
+import com.example.demo.ui.table.CandidatesTable
+import com.example.demo.ui.table.VotesTable
 import com.example.demo.viewmodel.VoteTabulatorViewModel
 
 @Composable
@@ -59,8 +59,8 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(bottom = 8.dp)
         )
-        EditableTable(
-            tableModel = rememberCandidatesTableModel(viewModel.candidatesViewModel),
+        CandidatesTable(
+            viewModel = viewModel.candidatesViewModel,
             modifier = Modifier.padding(bottom = 24.dp)
         )
 
@@ -70,14 +70,10 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(bottom = 8.dp)
         )
-        val votesTableModel = rememberVotesTableModel(
-            viewModel.votesViewModel,
-            candidateCount,
-            candidates,
-            votesEditMode
-        )
-        EditableTable(
-            tableModel = votesTableModel,
+        VotesTable(
+            viewModel = viewModel.votesViewModel,
+            candidates = candidates,
+            editMode = votesEditMode,
             modifier = Modifier.padding(bottom = 8.dp)
         )
         Row(
@@ -85,7 +81,10 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (votesEditMode) {
-                Button(onClick = { votesTableModel.addVote() }) {
+                Button(onClick = {
+                    val candidateIndices = (0 until candidateCount).toList()
+                    viewModel.votesViewModel.addVote(candidateIndices)
+                }) {
                     Text("Add Vote")
                 }
             }
@@ -132,11 +131,34 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
-                PlacingsTable(
-                    placeMap = placeMap,
-                    candidates = candidates,
-                    modifier = Modifier.padding(bottom = 24.dp)
-                )
+                // Placings table inline
+                val candidateMap = candidates.associateBy { it.id }
+                val borderColor = Color(0xFFE5E7EB)
+                val headerColor = Color(0xFFF9FAFB)
+                Column(modifier = Modifier.padding(bottom = 24.dp)) {
+                    Row {
+                        TableCell("place", isHeader = true, borderColor = borderColor, headerColor = headerColor, width = 100.dp)
+                        TableCell("id", isHeader = true, borderColor = borderColor, headerColor = headerColor, width = 100.dp)
+                        TableCell("name", isHeader = true, borderColor = borderColor, headerColor = headerColor, width = 200.dp)
+                    }
+                    placeMap.keys.sorted().forEach { place ->
+                        val candidateIds = placeMap[place] ?: emptyList()
+                        candidateIds.forEach { candidateId ->
+                            val candidate = candidateMap[candidateId]
+                            val placeText = when (place) {
+                                1 -> "1st"
+                                2 -> "2nd"
+                                3 -> "3rd"
+                                else -> "${place}th"
+                            }
+                            Row {
+                                TableCell(placeText, isHeader = false, borderColor = borderColor, headerColor = headerColor, width = 100.dp)
+                                TableCell(candidateId, isHeader = false, borderColor = borderColor, headerColor = headerColor, width = 100.dp)
+                                TableCell(candidate?.name ?: "", isHeader = false, borderColor = borderColor, headerColor = headerColor, width = 200.dp)
+                            }
+                        }
+                    }
+                }
 
                 // Preferences
                 Text(
@@ -144,10 +166,23 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
-                PreferencesTable(
-                    preferenceMap = preferenceMap,
-                    modifier = Modifier.padding(bottom = 24.dp)
-                )
+                // Preferences table inline
+                Column(modifier = Modifier.padding(bottom = 24.dp)) {
+                    Row {
+                        TableCell("winner", isHeader = true, borderColor = borderColor, headerColor = headerColor, width = 120.dp)
+                        TableCell("strength", isHeader = true, borderColor = borderColor, headerColor = headerColor, width = 120.dp)
+                        TableCell("loser", isHeader = true, borderColor = borderColor, headerColor = headerColor, width = 120.dp)
+                    }
+                    preferenceMap.map.entries
+                        .sortedWith(compareBy({ it.key.winner }, { -it.value }))
+                        .forEach { (preference, strength) ->
+                            Row {
+                                TableCell(preference.winner, isHeader = false, borderColor = borderColor, headerColor = headerColor, width = 120.dp)
+                                TableCell(strength.toString(), isHeader = false, borderColor = borderColor, headerColor = headerColor, width = 120.dp)
+                                TableCell(preference.loser, isHeader = false, borderColor = borderColor, headerColor = headerColor, width = 120.dp)
+                            }
+                        }
+                }
 
                 // Strongest Paths
                 Text(
@@ -155,10 +190,61 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
-                StrongestPathsTable(
-                    strongestPathMap = strongestPathMap
-                )
+                // Strongest Paths table inline
+                val maxPathLength = strongestPathMap.votePathByPreference.values.maxOfOrNull { path ->
+                    path.toList().size
+                } ?: 1
+                Column {
+                    Row {
+                        TableCell("weakest link", isHeader = true, borderColor = borderColor, headerColor = headerColor, width = 100.dp)
+                        for (i in 0 until maxPathLength) {
+                            if (i % 2 == 0) {
+                                TableCell("id", isHeader = true, borderColor = borderColor, headerColor = headerColor, width = 80.dp)
+                            } else {
+                                TableCell("strength", isHeader = true, borderColor = borderColor, headerColor = headerColor, width = 80.dp)
+                            }
+                        }
+                    }
+                    strongestPathMap.votePathByPreference.values
+                        .sortedWith(compareBy({ -it.strength }, { it.beginning }))
+                        .forEach { path ->
+                            val pathList = path.toList()
+                            Row {
+                                TableCell(path.strength.toString(), isHeader = false, borderColor = borderColor, headerColor = headerColor, width = 100.dp)
+                                pathList.forEach { item ->
+                                    TableCell(item.toString(), isHeader = false, borderColor = borderColor, headerColor = headerColor, width = 80.dp)
+                                }
+                                repeat(maxPathLength - pathList.size) {
+                                    TableCell("", isHeader = false, borderColor = borderColor, headerColor = headerColor, width = 80.dp)
+                                }
+                            }
+                        }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun TableCell(
+    text: String,
+    isHeader: Boolean,
+    borderColor: Color,
+    headerColor: Color,
+    width: androidx.compose.ui.unit.Dp
+) {
+    Box(
+        modifier = Modifier
+            .width(width)
+            .border(1.dp, borderColor)
+            .background(if (isHeader) headerColor else Color.White)
+            .padding(8.dp)
+    ) {
+        Text(
+            text = text,
+            style = if (isHeader) MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = FontWeight.Bold
+            ) else MaterialTheme.typography.bodyMedium
+        )
     }
 }

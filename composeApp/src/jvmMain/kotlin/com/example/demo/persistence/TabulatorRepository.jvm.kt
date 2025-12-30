@@ -8,23 +8,20 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
 import java.io.File
 
-actual fun createTabulatorRepository(): TabulatorRepository =
-    FileTabulatorRepository()
-
-class FileTabulatorRepository : TabulatorRepository {
+actual class TabulatorRepository {
     private val file = File(System.getProperty("user.home"), ".vote-tabulator.json")
     private val json = Json {
         prettyPrint = true
         ignoreUnknownKeys = true
     }
 
-    override suspend fun saveState(state: VoteTabulatorState) {
+    actual suspend fun saveState(state: VoteTabulatorState) {
         withContext(Dispatchers.IO) {
             file.writeText(json.encodeToString(state))
         }
     }
 
-    override suspend fun loadState(): VoteTabulatorState {
+    actual suspend fun loadState(): VoteTabulatorState {
         return withContext(Dispatchers.IO) {
             if (file.exists()) {
                 json.decodeFromString(file.readText())

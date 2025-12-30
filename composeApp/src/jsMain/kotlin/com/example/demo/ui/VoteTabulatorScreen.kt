@@ -3,12 +3,8 @@ package com.example.demo.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.example.demo.ui.analysis.PlacingsTable
-import com.example.demo.ui.analysis.PreferencesTable
-import com.example.demo.ui.analysis.StrongestPathsTable
-import com.example.demo.ui.table.EditableTable
-import com.example.demo.ui.table.rememberCandidatesTableModel
-import com.example.demo.ui.table.rememberVotesTableModel
+import com.example.demo.ui.table.CandidatesTable
+import com.example.demo.ui.table.VotesTable
 import com.example.demo.viewmodel.VoteTabulatorViewModel
 import org.jetbrains.compose.web.dom.*
 
@@ -88,8 +84,8 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         H2 {
             Text("Candidates ($candidateCount)")
         }
-        EditableTable(
-            tableModel = rememberCandidatesTableModel(viewModel.candidatesViewModel)
+        CandidatesTable(
+            viewModel = viewModel.candidatesViewModel
         )
 
         // Votes Table
@@ -100,14 +96,10 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         }) {
             Text("Votes ($totalVotes)")
         }
-        val votesTableModel = rememberVotesTableModel(
-            viewModel.votesViewModel,
-            candidateCount,
-            candidates,
-            votesEditMode
-        )
-        EditableTable(
-            tableModel = votesTableModel
+        VotesTable(
+            viewModel = viewModel.votesViewModel,
+            candidates = candidates,
+            editMode = votesEditMode
         )
         Div(attrs = {
             style {
@@ -119,7 +111,10 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         }) {
             if (votesEditMode) {
                 Button(attrs = {
-                    onClick { votesTableModel.addVote() }
+                    onClick {
+                        val candidateIndices = (0 until candidateCount).toList()
+                        viewModel.votesViewModel.addVote(candidateIndices)
+                    }
                     style {
                         property("padding", "8px 16px")
                         property("background", "#2563eb")
@@ -196,10 +191,38 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                 H2 {
                     Text("Placings")
                 }
-                PlacingsTable(
-                    placeMap = placeMap,
-                    candidates = candidates
-                )
+                // Placings table inline
+                val candidateMap = candidates.associateBy { it.id }
+                Table(attrs = {
+                    classes("analysis-table")
+                }) {
+                    Thead {
+                        Tr {
+                            Th { Text("place") }
+                            Th { Text("id") }
+                            Th { Text("name") }
+                        }
+                    }
+                    Tbody {
+                        placeMap.keys.sorted().forEach { place ->
+                            val candidateIds = placeMap[place] ?: emptyList()
+                            candidateIds.forEach { candidateId ->
+                                val candidate = candidateMap[candidateId]
+                                val placeText = when (place) {
+                                    1 -> "1st"
+                                    2 -> "2nd"
+                                    3 -> "3rd"
+                                    else -> "${place}th"
+                                }
+                                Tr {
+                                    Td { Text(placeText) }
+                                    Td { Text(candidateId) }
+                                    Td { Text(candidate?.name ?: "") }
+                                }
+                            }
+                        }
+                    }
+                }
 
                 // Preferences
                 H2(attrs = {
@@ -209,9 +232,29 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                 }) {
                     Text("Preferences")
                 }
-                PreferencesTable(
-                    preferenceMap = preferenceMap
-                )
+                // Preferences table inline
+                Table(attrs = {
+                    classes("analysis-table")
+                }) {
+                    Thead {
+                        Tr {
+                            Th { Text("winner") }
+                            Th { Text("strength") }
+                            Th { Text("loser") }
+                        }
+                    }
+                    Tbody {
+                        preferenceMap.map.entries
+                            .sortedWith(compareBy({ it.key.winner }, { -it.value }))
+                            .forEach { (preference, strength) ->
+                                Tr {
+                                    Td { Text(preference.winner) }
+                                    Td { Text(strength.toString()) }
+                                    Td { Text(preference.loser) }
+                                }
+                            }
+                    }
+                }
 
                 // Strongest Paths
                 H2(attrs = {
@@ -221,9 +264,42 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                 }) {
                     Text("Strongest Paths")
                 }
-                StrongestPathsTable(
-                    strongestPathMap = strongestPathMap
-                )
+                // Strongest Paths table inline
+                val maxPathLength = strongestPathMap.votePathByPreference.values.maxOfOrNull { path ->
+                    path.toList().size
+                } ?: 1
+                Table(attrs = {
+                    classes("analysis-table")
+                }) {
+                    Thead {
+                        Tr {
+                            Th { Text("weakest link") }
+                            for (i in 0 until maxPathLength) {
+                                if (i % 2 == 0) {
+                                    Th { Text("id") }
+                                } else {
+                                    Th { Text("strength") }
+                                }
+                            }
+                        }
+                    }
+                    Tbody {
+                        strongestPathMap.votePathByPreference.values
+                            .sortedWith(compareBy({ -it.strength }, { it.beginning }))
+                            .forEach { path ->
+                                val pathList = path.toList()
+                                Tr {
+                                    Td { Text(path.strength.toString()) }
+                                    pathList.forEach { item ->
+                                        Td { Text(item.toString()) }
+                                    }
+                                    repeat(maxPathLength - pathList.size) {
+                                        Td { Text("") }
+                                    }
+                                }
+                            }
+                    }
+                }
             }
         }
 

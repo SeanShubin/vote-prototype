@@ -2,9 +2,10 @@ package com.example.demo.ui.table
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.example.demo.viewmodel.CandidatesViewModel
 
 @Composable
-expect fun EditableTable(
-    tableModel: TableModel<*>,
+expect fun CandidatesTable(
+    viewModel: CandidatesViewModel,
     modifier: Modifier = Modifier
 )

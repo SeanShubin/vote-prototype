@@ -1,12 +1,14 @@
-package com.example.demo.ui.analysis
+package com.example.demo.ui.table
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.demo.model.Candidate
+import com.example.demo.viewmodel.VotesViewModel
 
 @Composable
-expect fun PlacingsTable(
-    placeMap: Map<Int, List<String>>,
+expect fun VotesTable(
+    viewModel: VotesViewModel,
     candidates: List<Candidate>,
+    editMode: Boolean,
     modifier: Modifier = Modifier
 )
