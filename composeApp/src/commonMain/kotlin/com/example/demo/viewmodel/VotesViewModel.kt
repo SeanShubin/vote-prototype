@@ -1,12 +1,16 @@
 package com.example.demo.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.example.demo.domain.PreferenceOrderService
 import com.example.demo.model.Vote
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
+class VotesViewModel(
+    initialCandidateCount: Int,
+    private val preferenceOrderService: PreferenceOrderService
+) : ViewModel() {
     private var candidateCount: Int = initialCandidateCount
     private val _votes = MutableStateFlow<List<Vote>>(emptyList())
     val votes: StateFlow<List<Vote>> = _votes.asStateFlow()
@@ -25,35 +29,14 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
             // Quantity column - simple update
             vote.copy(quantity = displayValue.toIntOrNull() ?: 0)
         } else {
-            // Preference column - check for duplicates and handle slide behavior
+            // Preference column - use service to handle reordering logic
             val preferenceIndex = columnIndex - 1
-            val existingIndex = vote.preferenceOrder.indexOf(candidateIndex)
-
-            if (existingIndex != -1 && existingIndex != preferenceIndex && candidateIndex >= 0) {
-                // The candidate index already exists elsewhere in this row, perform slide operation
-                val mutablePrefs = vote.preferenceOrder.toMutableList()
-
-                if (existingIndex < preferenceIndex) {
-                    // Moving candidate from left to right
-                    // Shift everything between existingIndex and preferenceIndex to the left
-                    for (i in existingIndex until preferenceIndex) {
-                        mutablePrefs[i] = mutablePrefs[i + 1]
-                    }
-                    mutablePrefs[preferenceIndex] = candidateIndex
-                } else {
-                    // Moving candidate from right to left (existingIndex > preferenceIndex)
-                    // Shift everything between preferenceIndex and existingIndex to the right
-                    for (i in existingIndex downTo preferenceIndex + 1) {
-                        mutablePrefs[i] = mutablePrefs[i - 1]
-                    }
-                    mutablePrefs[preferenceIndex] = candidateIndex
-                }
-
-                vote.copy(preferenceOrder = mutablePrefs)
-            } else {
-                // Normal update - no duplicate or same position
-                vote.withPreferenceIndex(preferenceIndex, candidateIndex)
-            }
+            val updatedOrder = preferenceOrderService.updatePreference(
+                currentOrder = vote.preferenceOrder,
+                targetPosition = preferenceIndex,
+                candidateIndex = candidateIndex
+            )
+            vote.copy(preferenceOrder = updatedOrder)
         }
 
         // Trim preference order to current candidate count
