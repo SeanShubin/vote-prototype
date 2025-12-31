@@ -23,6 +23,7 @@ import com.example.demo.viewmodel.CandidatesViewModel
 @Composable
 actual fun CandidatesTable(
     viewModel: CandidatesViewModel,
+    onDeleteCandidate: (Int) -> Unit,
     modifier: Modifier
 ) {
     val candidates by viewModel.candidates.collectAsState()
@@ -203,7 +204,7 @@ actual fun CandidatesTable(
                 ) {
                     if (!isBlankRow) {
                         OutlinedButton(
-                            onClick = { viewModel.deleteCandidate(rowIndex) },
+                            onClick = { onDeleteCandidate(rowIndex) },
                             modifier = Modifier.size(40.dp),
                             contentPadding = PaddingValues(0.dp),
                             colors = ButtonDefaults.outlinedButtonColors(

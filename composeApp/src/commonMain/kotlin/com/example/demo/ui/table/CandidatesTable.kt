@@ -7,5 +7,6 @@ import com.example.demo.viewmodel.CandidatesViewModel
 @Composable
 expect fun CandidatesTable(
     viewModel: CandidatesViewModel,
+    onDeleteCandidate: (Int) -> Unit,
     modifier: Modifier = Modifier
 )

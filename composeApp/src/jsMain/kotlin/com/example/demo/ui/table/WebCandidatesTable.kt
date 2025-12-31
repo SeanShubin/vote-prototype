@@ -12,6 +12,7 @@ import org.w3c.dom.events.EventTarget
 @Composable
 actual fun CandidatesTable(
     viewModel: CandidatesViewModel,
+    onDeleteCandidate: (Int) -> Unit,
     modifier: Modifier
 ) {
     val candidates by viewModel.candidates.collectAsState()
@@ -124,7 +125,7 @@ actual fun CandidatesTable(
                         if (!isBlankRow) {
                             Button(attrs = {
                                 onClick {
-                                    viewModel.deleteCandidate(rowIndex)
+                                    onDeleteCandidate(rowIndex)
                                 }
                                 classes("delete-btn")
                             }) {

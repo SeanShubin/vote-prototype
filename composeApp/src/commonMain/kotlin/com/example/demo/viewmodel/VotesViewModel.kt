@@ -138,16 +138,4 @@ class VotesViewModel(initialCandidateCount: Int) : ViewModel() {
         current.add(Vote(quantity = 1, preferenceOrder = paddedOrder))
         _votes.value = current
     }
-
-    fun adjustIndicesForDeletedCandidate(deletedIndex: Int) {
-        _votes.value = _votes.value.map { vote ->
-            val adjustedOrder = vote.preferenceOrder
-                .filter { it != deletedIndex }  // Remove deleted candidate from order
-                .map { index ->
-                    // Shift down indices that were after the deleted one
-                    if (index > deletedIndex) index - 1 else index
-                }
-            vote.copy(preferenceOrder = adjustedOrder)
-        }
-    }
 }

@@ -61,6 +61,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         )
         CandidatesTable(
             viewModel = viewModel.candidatesViewModel,
+            onDeleteCandidate = { index -> viewModel.deleteCandidate(index) },
             modifier = Modifier.padding(bottom = 24.dp)
         )
 

@@ -7,6 +7,7 @@ import com.example.demo.domain.VoteTabulationResults
 import com.example.demo.model.Candidate
 import com.example.demo.model.Vote
 import com.example.demo.usecase.AutoSaveUseCase
+import com.example.demo.usecase.DeleteCandidateUseCase
 import com.example.demo.usecase.LoadStateUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,6 +20,7 @@ import kotlinx.coroutines.launch
 class VoteTabulatorViewModel(
     private val autoSaveUseCase: AutoSaveUseCase,
     private val loadStateUseCase: LoadStateUseCase,
+    private val deleteCandidateUseCase: DeleteCandidateUseCase,
     val candidatesViewModel: CandidatesViewModel,
     val votesViewModel: VotesViewModel,
     private val tabulationEngine: TabulationEngine
@@ -53,29 +55,16 @@ class VoteTabulatorViewModel(
             loadState()
         }
 
-        // Watch candidate count changes and handle deletions
+        // Watch candidate count changes (for non-deletion changes like adding)
         viewModelScope.launch {
-            var previousCandidates = candidatesViewModel.candidates.value
             candidatesViewModel.candidates.collect { candidates ->
                 val newCount = candidates.size
-                val oldCount = previousCandidates.size
-
-                // Detect if a candidate was deleted
-                if (newCount == oldCount - 1) {
-                    // Find which index was deleted by comparing the lists
-                    val deletedIndex = findDeletedIndex(previousCandidates, candidates)
-                    if (deletedIndex != null) {
-                        votesViewModel.adjustIndicesForDeletedCandidate(deletedIndex)
-                    }
-                }
-
                 val maxCandidateIndex = candidates.size
+
                 if (newCount != _candidateCount.value) {
                     _candidateCount.value = newCount
                     votesViewModel.updateCandidateCount(newCount, maxCandidateIndex)
                 }
-
-                previousCandidates = candidates
             }
         }
 
@@ -99,6 +88,26 @@ class VoteTabulatorViewModel(
     fun clearAllData() {
         candidatesViewModel.setCandidates(emptyList())
         votesViewModel.setVotes(emptyList())
+    }
+
+    fun deleteCandidate(index: Int) {
+        val result = deleteCandidateUseCase.deleteCandidate(
+            candidates = candidatesViewModel.candidates.value,
+            votes = votesViewModel.votes.value,
+            candidateIndex = index
+        )
+
+        when (result) {
+            is DeleteCandidateUseCase.DeleteCandidateResult.Success -> {
+                candidatesViewModel.setCandidates(result.candidates)
+                val newCandidateCount = result.candidates.size
+                votesViewModel.setVotes(result.votes, newCandidateCount)
+                _candidateCount.value = newCandidateCount
+            }
+            is DeleteCandidateUseCase.DeleteCandidateResult.InvalidIndex -> {
+                println("DeleteCandidate failed: Invalid index ${result.index}, candidate count is ${result.candidateCount}")
+            }
+        }
     }
 
     fun loadSampleData() {
@@ -127,17 +136,5 @@ class VoteTabulatorViewModel(
         // Update candidate count in VotesViewModel before setting votes
         votesViewModel.updateCandidateCount(maxCandidateIndex, maxCandidateIndex)
         votesViewModel.setVotes(sampleVotes, maxCandidateIndex)
-    }
-
-    private fun findDeletedIndex(oldList: List<Candidate>, newList: List<Candidate>): Int? {
-        // Compare lists position by position to find where they differ
-        for (i in newList.indices) {
-            // If the candidates at position i are different, the deletion happened at i
-            if (oldList[i] != newList[i]) {
-                return i
-            }
-        }
-        // If all positions matched, the last candidate was deleted
-        return if (oldList.size > newList.size) oldList.size - 1 else null
     }
 }

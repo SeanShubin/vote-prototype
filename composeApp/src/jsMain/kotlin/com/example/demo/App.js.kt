@@ -5,6 +5,7 @@ import com.example.demo.domain.VoteTabulationEngine
 import com.example.demo.persistence.TabulatorRepository
 import com.example.demo.ui.VoteTabulatorScreen
 import com.example.demo.usecase.AutoSaveUseCase
+import com.example.demo.usecase.DeleteCandidateUseCase
 import com.example.demo.usecase.LoadStateUseCase
 import com.example.demo.viewmodel.CandidatesViewModel
 import com.example.demo.viewmodel.VoteTabulatorViewModel
@@ -16,6 +17,7 @@ actual fun App() {
     val repository = remember { TabulatorRepository() }
     val autoSaveUseCase = remember { AutoSaveUseCase(repository) }
     val loadStateUseCase = remember { LoadStateUseCase(repository) }
+    val deleteCandidateUseCase = remember { DeleteCandidateUseCase() }
     val candidatesViewModel = remember { CandidatesViewModel() }
     val votesViewModel = remember { VotesViewModel(initialCandidateCount = 0) }
     val tabulationEngine = remember { VoteTabulationEngine }
@@ -23,6 +25,7 @@ actual fun App() {
         VoteTabulatorViewModel(
             autoSaveUseCase = autoSaveUseCase,
             loadStateUseCase = loadStateUseCase,
+            deleteCandidateUseCase = deleteCandidateUseCase,
             candidatesViewModel = candidatesViewModel,
             votesViewModel = votesViewModel,
             tabulationEngine = tabulationEngine

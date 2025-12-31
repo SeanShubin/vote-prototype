@@ -51,7 +51,8 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             Text("Candidates ($candidateCount)")
         }
         CandidatesTable(
-            viewModel = viewModel.candidatesViewModel
+            viewModel = viewModel.candidatesViewModel,
+            onDeleteCandidate = { index -> viewModel.deleteCandidate(index) }
         )
 
         // Votes Table
