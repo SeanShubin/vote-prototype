@@ -4,6 +4,8 @@ import androidx.compose.runtime.*
 import com.example.demo.domain.VoteTabulationEngine
 import com.example.demo.persistence.TabulatorRepository
 import com.example.demo.ui.VoteTabulatorScreen
+import com.example.demo.usecase.AutoSaveUseCase
+import com.example.demo.usecase.LoadStateUseCase
 import com.example.demo.viewmodel.CandidatesViewModel
 import com.example.demo.viewmodel.VoteTabulatorViewModel
 import com.example.demo.viewmodel.VotesViewModel
@@ -12,12 +14,15 @@ import kotlinx.browser.document
 @Composable
 actual fun App() {
     val repository = remember { TabulatorRepository() }
+    val autoSaveUseCase = remember { AutoSaveUseCase(repository) }
+    val loadStateUseCase = remember { LoadStateUseCase(repository) }
     val candidatesViewModel = remember { CandidatesViewModel() }
     val votesViewModel = remember { VotesViewModel(initialCandidateCount = 0) }
     val tabulationEngine = remember { VoteTabulationEngine }
     val viewModel = remember {
         VoteTabulatorViewModel(
-            repository = repository,
+            autoSaveUseCase = autoSaveUseCase,
+            loadStateUseCase = loadStateUseCase,
             candidatesViewModel = candidatesViewModel,
             votesViewModel = votesViewModel,
             tabulationEngine = tabulationEngine

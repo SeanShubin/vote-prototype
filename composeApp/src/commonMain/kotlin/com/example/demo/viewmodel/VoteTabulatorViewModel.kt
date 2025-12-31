@@ -6,8 +6,8 @@ import com.example.demo.domain.TabulationEngine
 import com.example.demo.domain.VoteTabulationResults
 import com.example.demo.model.Candidate
 import com.example.demo.model.Vote
-import com.example.demo.model.VoteTabulatorState
-import com.example.demo.persistence.TabulatorRepository
+import com.example.demo.usecase.AutoSaveUseCase
+import com.example.demo.usecase.LoadStateUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +17,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class VoteTabulatorViewModel(
-    private val repository: TabulatorRepository,
+    private val autoSaveUseCase: AutoSaveUseCase,
+    private val loadStateUseCase: LoadStateUseCase,
     val candidatesViewModel: CandidatesViewModel,
     val votesViewModel: VotesViewModel,
     private val tabulationEngine: TabulationEngine
@@ -78,21 +79,16 @@ class VoteTabulatorViewModel(
             }
         }
 
-        // Auto-save on changes (with simple debouncing via collecting latest)
-        viewModelScope.launch {
-            combine(
-                candidatesViewModel.candidates,
-                votesViewModel.votes
-            ) { candidates, votes ->
-                VoteTabulatorState(candidates, votes)
-            }.collect { state ->
-                repository.saveState(state)
-            }
-        }
+        // Start auto-save with proper debouncing and error handling
+        autoSaveUseCase.startAutoSave(
+            candidatesViewModel.candidates,
+            votesViewModel.votes,
+            viewModelScope
+        )
     }
 
     private suspend fun loadState() {
-        val state = repository.loadState()
+        val state = loadStateUseCase.loadState()
         candidatesViewModel.setCandidates(state.candidates)
         val maxCandidateIndex = state.candidates.size
         // Update candidate count in VotesViewModel before setting votes
