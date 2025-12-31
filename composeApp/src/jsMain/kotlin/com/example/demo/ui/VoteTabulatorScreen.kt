@@ -17,48 +17,22 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
     val votesEditMode by viewModel.votesEditMode.collectAsState()
     val totalVotes = votes.sumOf { it.quantity }
 
-    Div(attrs = {
-        style {
-            property("padding", "16px")
-        }
-    }) {
-        H1 {
+    Div(attrs = { classes("main-container") }) {
+        H1(attrs = { classes("page-title") }) {
             Text("Vote Tabulator")
         }
 
         // Action Buttons
-        Div(attrs = {
-            style {
-                property("margin-bottom", "16px")
-                property("display", "flex")
-                property("gap", "8px")
-            }
-        }) {
+        Div(attrs = { classes("button-group") }) {
             Button(attrs = {
                 onClick { viewModel.clearAllData() }
-                style {
-                    property("padding", "8px 16px")
-                    property("background", "#dc2626")
-                    property("color", "white")
-                    property("border", "none")
-                    property("border-radius", "4px")
-                    property("cursor", "pointer")
-                    property("font-size", "14px")
-                }
+                classes("btn-danger")
             }) {
                 Text("Clear All")
             }
             Button(attrs = {
                 onClick { viewModel.loadSampleData() }
-                style {
-                    property("padding", "8px 16px")
-                    property("background", "#2563eb")
-                    property("color", "white")
-                    property("border", "none")
-                    property("border-radius", "4px")
-                    property("cursor", "pointer")
-                    property("font-size", "14px")
-                }
+                classes("btn-primary")
             }) {
                 Text("Load Sample")
             }
@@ -66,22 +40,14 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                 onClick {
                     kotlinx.browser.window.location.href = "methodology.html"
                 }
-                style {
-                    property("padding", "8px 16px")
-                    property("background", "#16a34a")
-                    property("color", "white")
-                    property("border", "none")
-                    property("border-radius", "4px")
-                    property("cursor", "pointer")
-                    property("font-size", "14px")
-                }
+                classes("btn-success")
             }) {
                 Text("Methodology")
             }
         }
 
         // Candidates Table
-        H2 {
+        H2(attrs = { classes("section-title") }) {
             Text("Candidates ($candidateCount)")
         }
         CandidatesTable(
@@ -89,11 +55,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         )
 
         // Votes Table
-        H2(attrs = {
-            style {
-                property("margin-top", "24px")
-            }
-        }) {
+        H2(attrs = { classes("section-title") }) {
             Text("Votes ($totalVotes)")
         }
         VotesTable(
@@ -101,44 +63,21 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             candidates = candidates,
             editMode = votesEditMode
         )
-        Div(attrs = {
-            style {
-                property("margin-top", "8px")
-                property("margin-bottom", "24px")
-                property("display", "flex")
-                property("gap", "8px")
-            }
-        }) {
+        Div(attrs = { classes("button-group-small") }) {
             if (votesEditMode) {
                 Button(attrs = {
                     onClick {
                         val candidateIndices = (0 until candidateCount).toList()
                         viewModel.votesViewModel.addVote(candidateIndices)
                     }
-                    style {
-                        property("padding", "8px 16px")
-                        property("background", "#2563eb")
-                        property("color", "white")
-                        property("border", "none")
-                        property("border-radius", "4px")
-                        property("cursor", "pointer")
-                        property("font-size", "14px")
-                    }
+                    classes("btn-primary")
                 }) {
                     Text("Add Vote")
                 }
             }
             Button(attrs = {
                 onClick { viewModel.toggleVotesEditMode() }
-                style {
-                    property("padding", "8px 16px")
-                    property("background", "#2563eb")
-                    property("color", "white")
-                    property("border", "none")
-                    property("border-radius", "4px")
-                    property("cursor", "pointer")
-                    property("font-size", "14px")
-                }
+                classes("btn-primary")
             }) {
                 Text(if (votesEditMode) "View" else "Edit")
             }
@@ -147,25 +86,12 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         // Error or Results Section
         if (tabulationResults.errors.isNotEmpty()) {
             // Display errors
-            Div(attrs = {
-                style {
-                    property("margin-top", "24px")
-                }
-            }) {
-                H2(attrs = {
-                    style {
-                        property("color", "#dc2626")
-                    }
-                }) {
+            Div {
+                H2(attrs = { classes("error-title") }) {
                     Text("Errors")
                 }
                 tabulationResults.errors.forEach { error ->
-                    Div(attrs = {
-                        style {
-                            property("color", "#dc2626")
-                            property("margin", "4px 0")
-                        }
-                    }) {
+                    Div(attrs = { classes("error-text") }) {
                         Text(error)
                     }
                 }
@@ -182,13 +108,9 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
             preferenceMap != null &&
             strongestPathMap != null) {
             // Display results
-            Div(attrs = {
-                style {
-                    property("margin-top", "24px")
-                }
-            }) {
+            Div {
                 // Placings
-                H2 {
+                H2(attrs = { classes("section-title") }) {
                     Text("Placings")
                 }
                 // Placings table inline
@@ -225,11 +147,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                 }
 
                 // Preferences
-                H2(attrs = {
-                    style {
-                        property("margin-top", "24px")
-                    }
-                }) {
+                H2(attrs = { classes("section-title") }) {
                     Text("Preferences")
                 }
                 // Preferences table inline
@@ -257,11 +175,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
                 }
 
                 // Strongest Paths
-                H2(attrs = {
-                    style {
-                        property("margin-top", "24px")
-                    }
-                }) {
+                H2(attrs = { classes("section-title") }) {
                     Text("Strongest Paths")
                 }
                 // Strongest Paths table inline
@@ -304,16 +218,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         }
 
         // Deployment timestamp footer
-        Div(attrs = {
-            style {
-                property("position", "fixed")
-                property("bottom", "8px")
-                property("right", "8px")
-                property("font-size", "11px")
-                property("color", "#999")
-                property("pointer-events", "none")
-            }
-        }) {
+        Div(attrs = { classes("deploy-footer") }) {
             val deployTime = kotlinx.browser.document.querySelector("meta[name='deploy-time']")?.getAttribute("content")
             if (deployTime != null) {
                 Text("Deployed: $deployTime")

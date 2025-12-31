@@ -6,29 +6,234 @@ html, body {
     overflow: auto;
 }
 
+/* Main container */
+.main-container {
+    padding: 16px;
+}
+
+/* Typography */
+.page-title {
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 24px 0 0 0;
+}
+
+.error-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 24px 0 0 0;
+    color: #dc2626;
+}
+
+.error-text {
+    color: #dc2626;
+    margin: 4px 0;
+}
+
+/* Button groups */
+.button-group {
+    margin-bottom: 16px;
+    display: flex;
+    gap: 8px;
+}
+
+.button-group-small {
+    margin-top: 8px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 8px;
+}
+
+/* Primary buttons (blue) */
+.btn-primary {
+    padding: 8px 16px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+/* Danger buttons (red) */
+.btn-danger {
+    padding: 8px 16px;
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+}
+
+/* Success buttons (green) */
+.btn-success {
+    padding: 8px 16px;
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-success:hover {
+    background: #15803d;
+}
+
 /* Table styles from prototype */
 .editable-table {
     border-collapse: collapse;
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     font-size: 0.95rem;
-    color: #1f2937; /* slate-800 */
+    color: #1f2937;
 }
 
 .editable-table th,
 .editable-table td {
     padding: 0.6rem 0.8rem;
     text-align: left;
-    border: 1px solid #e5e7eb; /* gray-200 */
+    border: 1px solid #e5e7eb;
 }
 
 .editable-table th {
     font-weight: 600;
-    color: #374151; /* gray-700 */
-    background: #f9fafb; /* gray-50 */
+    color: #374151;
+    background: #f9fafb;
 }
 
 .editable-table tbody tr:hover {
-    background: #f3f4f6; /* gray-100 */
+    background: #f3f4f6;
+}
+
+/* Delete button column */
+.delete-column-header {
+    width: 60px;
+}
+
+.delete-cell {
+    width: 60px;
+    text-align: center;
+    padding: 4px;
+}
+
+.delete-btn {
+    width: 40px;
+    height: 40px;
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    padding: 0;
+}
+
+.delete-btn:hover {
+    background: #b91c1c;
+}
+
+/* Spinner controls for quantity */
+.spinner-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+.spinner-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #e5e7eb;
+    background: white;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.spinner-btn:hover:not(:disabled) {
+    background: #f3f4f6;
+}
+
+.spinner-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.spinner-input {
+    text-align: center;
+    font-size: 14px;
+    border: none;
+    outline: none;
+    padding: 4px;
+}
+
+/* Draggable cells */
+.draggable-cell {
+    cursor: move;
+    user-select: none;
+    padding: 4px;
+}
+
+.arrow-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+.arrow-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid #e5e7eb;
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.arrow-btn:hover:not(:disabled) {
+    background: #f3f4f6;
+}
+
+.arrow-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.cell-value {
+    flex: 1;
+    text-align: center;
+    font-size: 14px;
+}
+
+.view-mode-cell {
+    padding: 8px;
+}
+
+.quantity-cell {
+    padding: 4px;
 }
 
 /* Analysis table styles */
@@ -36,7 +241,7 @@ html, body {
     border-collapse: collapse;
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     font-size: 0.95rem;
-    color: #1f2937; /* slate-800 */
+    color: #1f2937;
     margin-bottom: 1rem;
 }
 
@@ -44,15 +249,25 @@ html, body {
 .analysis-table td {
     padding: 0.6rem 0.8rem;
     text-align: left;
-    border: 1px solid #e5e7eb; /* gray-200 */
+    border: 1px solid #e5e7eb;
 }
 
 .analysis-table th {
     font-weight: 600;
-    color: #374151; /* gray-700 */
-    background: #f9fafb; /* gray-50 */
+    color: #374151;
+    background: #f9fafb;
 }
 
 .analysis-table tbody tr:hover {
-    background: #f3f4f6; /* gray-100 */
+    background: #f3f4f6;
+}
+
+/* Footer */
+.deploy-footer {
+    position: fixed;
+    bottom: 8px;
+    right: 8px;
+    font-size: 11px;
+    color: #999;
+    pointer-events: none;
 }

@@ -25,11 +25,7 @@ actual fun CandidatesTable(
             Tr {
                 Th { Text("id") }
                 Th { Text("name") }
-                Th(attrs = {
-                    style {
-                        property("width", "60px")
-                    }
-                }) {
+                Th(attrs = { classes("delete-column-header") }) {
                     Text("")
                 }
             }
@@ -124,30 +120,13 @@ actual fun CandidatesTable(
                     }
 
                     // Delete button column
-                    Td(attrs = {
-                        style {
-                            property("width", "60px")
-                            property("text-align", "center")
-                            property("padding", "4px")
-                        }
-                    }) {
+                    Td(attrs = { classes("delete-cell") }) {
                         if (!isBlankRow) {
                             Button(attrs = {
                                 onClick {
                                     viewModel.deleteCandidate(rowIndex)
                                 }
-                                style {
-                                    property("width", "40px")
-                                    property("height", "40px")
-                                    property("background", "#dc2626")
-                                    property("color", "white")
-                                    property("border", "none")
-                                    property("border-radius", "4px")
-                                    property("cursor", "pointer")
-                                    property("font-size", "20px")
-                                    property("line-height", "1")
-                                    property("padding", "0")
-                                }
+                                classes("delete-btn")
                             }) {
                                 Text("×")
                             }

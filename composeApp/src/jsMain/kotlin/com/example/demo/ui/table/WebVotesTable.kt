@@ -32,11 +32,7 @@ actual fun VotesTable(
                     Th { Text(columnName) }
                 }
                 if (editMode) {
-                    Th(attrs = {
-                        style {
-                            property("width", "60px")
-                        }
-                    }) {
+                    Th(attrs = { classes("delete-column-header") }) {
                         Text("")
                     }
                 }
@@ -54,20 +50,9 @@ actual fun VotesTable(
                         val cellValue = vote.quantity.toString()
                         val currentValue = cellValue.toIntOrNull() ?: 1
 
-                        Td(attrs = {
-                            style {
-                                property("padding", "4px")
-                            }
-                        }) {
+                        Td(attrs = { classes("quantity-cell") }) {
                             if (editMode) {
-                                Div(attrs = {
-                                    style {
-                                        property("display", "flex")
-                                        property("align-items", "center")
-                                        property("justify-content", "space-between")
-                                        property("gap", "4px")
-                                    }
-                                }) {
+                                Div(attrs = { classes("spinner-container") }) {
                                     val canDecrement = currentValue > 1
                                     Button(attrs = {
                                         if (!canDecrement) {
@@ -79,19 +64,7 @@ actual fun VotesTable(
                                                 viewModel.updateCell(rowIndex, 0, -1, newValue.toString())
                                             }
                                         }
-                                        style {
-                                            property("width", "32px")
-                                            property("height", "32px")
-                                            property("padding", "0")
-                                            property("border", "1px solid #e5e7eb")
-                                            property("background", "white")
-                                            property("cursor", if (canDecrement) "pointer" else "not-allowed")
-                                            property("font-size", "18px")
-                                            property("display", "flex")
-                                            property("align-items", "center")
-                                            property("justify-content", "center")
-                                            property("opacity", if (canDecrement) "1" else "0.5")
-                                        }
+                                        classes("spinner-btn")
                                     }) {
                                         Text("−")
                                     }
@@ -115,13 +88,7 @@ actual fun VotesTable(
                                                 viewModel.updateCell(rowIndex, 0, -1, "1")
                                             }
                                         }
-                                        style {
-                                            property("text-align", "center")
-                                            property("font-size", "14px")
-                                            property("border", "none")
-                                            property("outline", "none")
-                                            property("padding", "4px")
-                                        }
+                                        classes("spinner-input")
                                     })
 
                                     Button(attrs = {
@@ -129,18 +96,7 @@ actual fun VotesTable(
                                             val newValue = currentValue + 1
                                             viewModel.updateCell(rowIndex, 0, -1, newValue.toString())
                                         }
-                                        style {
-                                            property("width", "32px")
-                                            property("height", "32px")
-                                            property("padding", "0")
-                                            property("border", "1px solid #e5e7eb")
-                                            property("background", "white")
-                                            property("cursor", "pointer")
-                                            property("font-size", "18px")
-                                            property("display", "flex")
-                                            property("align-items", "center")
-                                            property("justify-content", "center")
-                                        }
+                                        classes("spinner-btn")
                                     }) {
                                         Text("+")
                                     }
@@ -171,14 +127,14 @@ actual fun VotesTable(
                                     attr("draggable", "true")
                                     attr("data-row", rowIndex.toString())
                                     attr("data-col", columnIndex.toString())
+                                    classes("draggable-cell")
 
-                                    style {
-                                        property("cursor", "move")
-                                        property("user-select", "none")
-                                        property("padding", "4px")
-                                        if (isDragging) {
+                                    if (isDragging) {
+                                        style {
                                             property("background-color", "#d3d3d3")
-                                        } else if (isDragOver) {
+                                        }
+                                    } else if (isDragOver) {
+                                        style {
                                             property("background-color", "#add8e6")
                                         }
                                     }
@@ -230,14 +186,7 @@ actual fun VotesTable(
                                         dragOverCell = null
                                     }
                                 }) {
-                                    Div(attrs = {
-                                        style {
-                                            property("display", "flex")
-                                            property("align-items", "center")
-                                            property("justify-content", "space-between")
-                                            property("gap", "4px")
-                                        }
-                                    }) {
+                                    Div(attrs = { classes("arrow-container") }) {
                                         // Left arrow
                                         val canMoveLeft = columnIndex > 1
                                         Button(attrs = {
@@ -256,30 +205,12 @@ actual fun VotesTable(
                                                     viewModel.updateCell(rowIndex, columnIndex - 1, fromCandidateIndex, candidateId)
                                                 }
                                             }
-                                            style {
-                                                property("width", "24px")
-                                                property("height", "24px")
-                                                property("padding", "0")
-                                                property("border", "1px solid #e5e7eb")
-                                                property("background", "white")
-                                                property("cursor", if (canMoveLeft) "pointer" else "not-allowed")
-                                                property("font-size", "14px")
-                                                property("display", "flex")
-                                                property("align-items", "center")
-                                                property("justify-content", "center")
-                                                property("opacity", if (canMoveLeft) "1" else "0.5")
-                                            }
+                                            classes("arrow-btn")
                                         }) {
                                             Text("←")
                                         }
 
-                                        Span(attrs = {
-                                            style {
-                                                property("flex", "1")
-                                                property("text-align", "center")
-                                                property("font-size", "14px")
-                                            }
-                                        }) {
+                                        Span(attrs = { classes("cell-value") }) {
                                             Text(cellValue)
                                         }
 
@@ -301,19 +232,7 @@ actual fun VotesTable(
                                                     viewModel.updateCell(rowIndex, columnIndex + 1, fromCandidateIndex, candidateId)
                                                 }
                                             }
-                                            style {
-                                                property("width", "24px")
-                                                property("height", "24px")
-                                                property("padding", "0")
-                                                property("border", "1px solid #e5e7eb")
-                                                property("background", "white")
-                                                property("cursor", if (canMoveRight) "pointer" else "not-allowed")
-                                                property("font-size", "14px")
-                                                property("display", "flex")
-                                                property("align-items", "center")
-                                                property("justify-content", "center")
-                                                property("opacity", if (canMoveRight) "1" else "0.5")
-                                            }
+                                            classes("arrow-btn")
                                         }) {
                                             Text("→")
                                         }
@@ -321,11 +240,7 @@ actual fun VotesTable(
                                 }
                             } else {
                                 // View mode
-                                Td(attrs = {
-                                    style {
-                                        property("padding", "8px")
-                                    }
-                                }) {
+                                Td(attrs = { classes("view-mode-cell") }) {
                                     Text(cellValue)
                                 }
                             }
@@ -334,29 +249,12 @@ actual fun VotesTable(
 
                     // Delete button column
                     if (editMode) {
-                        Td(attrs = {
-                            style {
-                                property("width", "60px")
-                                property("text-align", "center")
-                                property("padding", "4px")
-                            }
-                        }) {
+                        Td(attrs = { classes("delete-cell") }) {
                             Button(attrs = {
                                 onClick {
                                     viewModel.deleteVote(rowIndex)
                                 }
-                                style {
-                                    property("width", "40px")
-                                    property("height", "40px")
-                                    property("background", "#dc2626")
-                                    property("color", "white")
-                                    property("border", "none")
-                                    property("border-radius", "4px")
-                                    property("cursor", "pointer")
-                                    property("font-size", "20px")
-                                    property("line-height", "1")
-                                    property("padding", "0")
-                                }
+                                classes("delete-btn")
                             }) {
                                 Text("×")
                             }
