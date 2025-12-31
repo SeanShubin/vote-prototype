@@ -3,6 +3,7 @@ package com.example.demo
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import com.example.demo.domain.VoteTabulationEngine
+import com.example.demo.domain.VoteTabulatorMapper
 import com.example.demo.persistence.TabulatorRepository
 import com.example.demo.ui.VoteTabulatorScreen
 import com.example.demo.usecase.AutoSaveUseCase
@@ -19,9 +20,10 @@ actual fun App() {
         val autoSaveUseCase = remember { AutoSaveUseCase(repository) }
         val loadStateUseCase = remember { LoadStateUseCase(repository) }
         val deleteCandidateUseCase = remember { DeleteCandidateUseCase() }
+        val mapper = remember { VoteTabulatorMapper() }
         val candidatesViewModel = remember { CandidatesViewModel() }
         val votesViewModel = remember { VotesViewModel(initialCandidateCount = 0) }
-        val tabulationEngine = remember { VoteTabulationEngine }
+        val tabulationEngine = remember { VoteTabulationEngine(mapper) }
         val viewModel = remember {
             VoteTabulatorViewModel(
                 autoSaveUseCase = autoSaveUseCase,

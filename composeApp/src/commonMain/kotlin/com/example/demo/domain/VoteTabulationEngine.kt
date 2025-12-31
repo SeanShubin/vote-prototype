@@ -12,7 +12,9 @@ interface TabulationEngine {
     fun validate(candidates: List<Candidate>, votes: List<Vote>): List<String>
 }
 
-object VoteTabulationEngine : TabulationEngine {
+class VoteTabulationEngine(
+    private val mapper: VoteTabulatorMapper
+) : TabulationEngine {
     override fun tabulate(
         candidates: List<Candidate>,
         votes: List<Vote>
@@ -21,17 +23,8 @@ object VoteTabulationEngine : TabulationEngine {
         val result = if(errors.isEmpty()){
             val analyzer: Analyzer = AnalyzerImpl()
             val domainCandidateIds = candidates.map { candidate -> candidate.id }
-            // Convert votes from indices to IDs
-            val domainVotes = votes.map { vote ->
-                val idsOrder = vote.preferenceOrder.map { index ->
-                    if (index >= 0 && index < candidates.size) {
-                        candidates[index].id
-                    } else {
-                        ""
-                    }
-                }
-                DomainVote(vote.quantity, idsOrder)
-            }
+            // Convert votes from indices to IDs using mapper
+            val domainVotes = mapper.votesToDomain(votes, candidates)
             val analysis = analyzer.analyze(domainCandidateIds, domainVotes)
             VoteTabulationResults(
                 analysis.preferenceMap,
