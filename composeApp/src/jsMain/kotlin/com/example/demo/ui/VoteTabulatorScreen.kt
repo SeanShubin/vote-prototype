@@ -3,13 +3,17 @@ package com.example.demo.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.example.demo.domain.VoteReorderingService
 import com.example.demo.ui.table.CandidatesTable
 import com.example.demo.ui.table.VotesTable
 import com.example.demo.viewmodel.VoteTabulatorViewModel
 import org.jetbrains.compose.web.dom.*
 
 @Composable
-fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
+fun VoteTabulatorScreen(
+    viewModel: VoteTabulatorViewModel,
+    reorderingService: VoteReorderingService
+) {
     val candidateCount by viewModel.candidateCount.collectAsState()
     val votes by viewModel.votesViewModel.votes.collectAsState()
     val candidates by viewModel.candidatesViewModel.candidates.collectAsState()
@@ -62,6 +66,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         VotesTable(
             viewModel = viewModel.votesViewModel,
             candidates = candidates,
+            reorderingService = reorderingService,
             editMode = votesEditMode
         )
         Div(attrs = { classes("button-group-small") }) {

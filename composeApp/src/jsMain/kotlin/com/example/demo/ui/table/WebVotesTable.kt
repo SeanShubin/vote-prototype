@@ -13,6 +13,7 @@ data class VotesCellPosition(val row: Int, val col: Int)
 actual fun VotesTable(
     viewModel: VotesViewModel,
     candidates: List<Candidate>,
+    reorderingService: com.example.demo.domain.VoteReorderingService,
     editMode: Boolean,
     modifier: Modifier
 ) {
@@ -171,14 +172,16 @@ actual fun VotesTable(
                                             if (fromRow != null && fromCol != null &&
                                                 fromRow == rowIndex &&
                                                 fromCol > 0 && columnIndex > 0) {
-                                                // Swap within same row
-                                                val fromCandidateIndex = vote.getPreferenceIndex(fromCol - 1)
-                                                val candidateId = if (fromCandidateIndex >= 0 && fromCandidateIndex < candidates.size) {
-                                                    candidates[fromCandidateIndex].id
-                                                } else {
-                                                    ""
+                                                // Reorder within same row
+                                                val result = reorderingService.validateReorder(
+                                                    vote = vote,
+                                                    fromColumn = fromCol,
+                                                    toColumn = columnIndex,
+                                                    candidates = candidates
+                                                )
+                                                if (result is com.example.demo.domain.VoteReorderingService.ReorderResult.Valid) {
+                                                    viewModel.updateCell(rowIndex, columnIndex, result.candidateIndex, result.candidateId)
                                                 }
-                                                viewModel.updateCell(rowIndex, columnIndex, fromCandidateIndex, candidateId)
                                             }
                                         }
 
@@ -196,13 +199,15 @@ actual fun VotesTable(
                                             onClick { event ->
                                                 if (canMoveLeft) {
                                                     event.stopPropagation()
-                                                    val fromCandidateIndex = vote.getPreferenceIndex(prefIndex)
-                                                    val candidateId = if (fromCandidateIndex >= 0 && fromCandidateIndex < candidates.size) {
-                                                        candidates[fromCandidateIndex].id
-                                                    } else {
-                                                        ""
+                                                    val result = reorderingService.validateArrowMove(
+                                                        vote = vote,
+                                                        currentColumn = columnIndex,
+                                                        direction = -1,
+                                                        candidates = candidates
+                                                    )
+                                                    if (result is com.example.demo.domain.VoteReorderingService.ReorderResult.Valid) {
+                                                        viewModel.updateCell(rowIndex, columnIndex - 1, result.candidateIndex, result.candidateId)
                                                     }
-                                                    viewModel.updateCell(rowIndex, columnIndex - 1, fromCandidateIndex, candidateId)
                                                 }
                                             }
                                             classes("arrow-btn")
@@ -223,13 +228,15 @@ actual fun VotesTable(
                                             onClick { event ->
                                                 if (canMoveRight) {
                                                     event.stopPropagation()
-                                                    val fromCandidateIndex = vote.getPreferenceIndex(prefIndex)
-                                                    val candidateId = if (fromCandidateIndex >= 0 && fromCandidateIndex < candidates.size) {
-                                                        candidates[fromCandidateIndex].id
-                                                    } else {
-                                                        ""
+                                                    val result = reorderingService.validateArrowMove(
+                                                        vote = vote,
+                                                        currentColumn = columnIndex,
+                                                        direction = 1,
+                                                        candidates = candidates
+                                                    )
+                                                    if (result is com.example.demo.domain.VoteReorderingService.ReorderResult.Valid) {
+                                                        viewModel.updateCell(rowIndex, columnIndex + 1, result.candidateIndex, result.candidateId)
                                                     }
-                                                    viewModel.updateCell(rowIndex, columnIndex + 1, fromCandidateIndex, candidateId)
                                                 }
                                             }
                                             classes("arrow-btn")

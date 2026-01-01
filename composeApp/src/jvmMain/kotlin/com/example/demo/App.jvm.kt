@@ -3,6 +3,8 @@ package com.example.demo
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import com.example.demo.domain.PreferenceOrderService
+import com.example.demo.domain.SampleDataProvider
+import com.example.demo.domain.VoteReorderingService
 import com.example.demo.domain.VoteTabulationEngine
 import com.example.demo.domain.VoteTabulatorMapper
 import com.example.demo.persistence.TabulatorRepository
@@ -21,8 +23,10 @@ actual fun App() {
         val autoSaveUseCase = remember { AutoSaveUseCase(repository) }
         val loadStateUseCase = remember { LoadStateUseCase(repository) }
         val deleteCandidateUseCase = remember { DeleteCandidateUseCase() }
+        val sampleDataProvider = remember { SampleDataProvider() }
         val preferenceOrderService = remember { PreferenceOrderService() }
         val mapper = remember { VoteTabulatorMapper() }
+        val reorderingService = remember { VoteReorderingService(mapper) }
         val candidatesViewModel = remember { CandidatesViewModel() }
         val votesViewModel = remember { VotesViewModel(initialCandidateCount = 0, preferenceOrderService) }
         val tabulationEngine = remember { VoteTabulationEngine(mapper) }
@@ -31,12 +35,13 @@ actual fun App() {
                 autoSaveUseCase = autoSaveUseCase,
                 loadStateUseCase = loadStateUseCase,
                 deleteCandidateUseCase = deleteCandidateUseCase,
+                sampleDataProvider = sampleDataProvider,
                 candidatesViewModel = candidatesViewModel,
                 votesViewModel = votesViewModel,
                 tabulationEngine = tabulationEngine
             )
         }
 
-        VoteTabulatorScreen(viewModel)
+        VoteTabulatorScreen(viewModel, reorderingService)
     }
 }

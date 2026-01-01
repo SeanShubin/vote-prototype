@@ -2,10 +2,9 @@ package com.example.demo.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.demo.domain.SampleDataProvider
 import com.example.demo.domain.TabulationEngine
 import com.example.demo.domain.VoteTabulationResults
-import com.example.demo.model.Candidate
-import com.example.demo.model.Vote
 import com.example.demo.usecase.AutoSaveUseCase
 import com.example.demo.usecase.DeleteCandidateUseCase
 import com.example.demo.usecase.LoadStateUseCase
@@ -21,6 +20,7 @@ class VoteTabulatorViewModel(
     private val autoSaveUseCase: AutoSaveUseCase,
     private val loadStateUseCase: LoadStateUseCase,
     private val deleteCandidateUseCase: DeleteCandidateUseCase,
+    private val sampleDataProvider: SampleDataProvider,
     val candidatesViewModel: CandidatesViewModel,
     val votesViewModel: VotesViewModel,
     private val tabulationEngine: TabulationEngine
@@ -111,30 +111,12 @@ class VoteTabulatorViewModel(
     }
 
     fun loadSampleData() {
-        val sampleCandidates = listOf(
-            Candidate("a", "Alfa"),
-            Candidate("b", "Bravo"),
-            Candidate("c", "Charlie"),
-            Candidate("d", "Delta"),
-            Candidate("e", "Echo")
-        )
+        val sampleData = sampleDataProvider.getSampleData()
 
-        // Sample votes now use indices (0=a, 1=b, 2=c, 3=d, 4=e)
-        val sampleVotes = listOf(
-            Vote(5, listOf(0, 2, 1, 4, 3)),  // a, c, b, e, d
-            Vote(5, listOf(0, 3, 4, 2, 1)),  // a, d, e, c, b
-            Vote(8, listOf(1, 4, 3, 0, 2)),  // b, e, d, a, c
-            Vote(3, listOf(2, 0, 1, 4, 3)),  // c, a, b, e, d
-            Vote(7, listOf(2, 0, 4, 1, 3)),  // c, a, e, b, d
-            Vote(2, listOf(2, 1, 0, 3, 4)),  // c, b, a, d, e
-            Vote(7, listOf(3, 2, 4, 1, 0)),  // d, c, e, b, a
-            Vote(8, listOf(4, 1, 0, 3, 2))   // e, b, a, d, c
-        )
-
-        candidatesViewModel.setCandidates(sampleCandidates)
-        val maxCandidateIndex = sampleCandidates.size
+        candidatesViewModel.setCandidates(sampleData.candidates)
+        val maxCandidateIndex = sampleData.candidates.size
         // Update candidate count in VotesViewModel before setting votes
         votesViewModel.updateCandidateCount(maxCandidateIndex, maxCandidateIndex)
-        votesViewModel.setVotes(sampleVotes, maxCandidateIndex)
+        votesViewModel.setVotes(sampleData.votes, maxCandidateIndex)
     }
 }

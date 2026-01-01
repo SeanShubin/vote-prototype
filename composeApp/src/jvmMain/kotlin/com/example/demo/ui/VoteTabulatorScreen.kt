@@ -20,7 +20,10 @@ import com.example.demo.ui.table.VotesTable
 import com.example.demo.viewmodel.VoteTabulatorViewModel
 
 @Composable
-fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
+fun VoteTabulatorScreen(
+    viewModel: VoteTabulatorViewModel,
+    reorderingService: com.example.demo.domain.VoteReorderingService
+) {
     val candidateCount by viewModel.candidateCount.collectAsState()
     val votes by viewModel.votesViewModel.votes.collectAsState()
     val candidates by viewModel.candidatesViewModel.candidates.collectAsState()
@@ -74,6 +77,7 @@ fun VoteTabulatorScreen(viewModel: VoteTabulatorViewModel) {
         VotesTable(
             viewModel = viewModel.votesViewModel,
             candidates = candidates,
+            reorderingService = reorderingService,
             editMode = votesEditMode,
             modifier = Modifier.padding(bottom = 8.dp)
         )
